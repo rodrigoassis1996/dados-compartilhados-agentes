@@ -1,0 +1,25 @@
+---
+description: Craft.ai - ADR rules when working in docs/adr/
+globs: "docs/adr/**"
+alwaysApply: false
+---
+
+# ADRs — Architecture Decision Records
+
+Você está em `docs/adr/`. Cada decisão arquitetural vive aqui.
+
+## Nomenclatura
+
+`ADR-{NNN}-{titulo-em-kebab}.md`
+
+## Template
+
+Use `.sdd/templates/adr.md`. Após criar, atualize `.sdd/memory/DECISIONS.md`.
+
+## Quando criar
+
+Mudança de tech, estrutura, padrão, integração externa, decisão multi-módulo.
+
+## Status
+
+`Proposed` → `Accepted` → `Deprecated` → `Superseded by ADR-{NNN}`

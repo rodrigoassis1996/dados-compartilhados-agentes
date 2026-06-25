@@ -1,0 +1,54 @@
+{
+  "enableAllProjectMcpServers": true,
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/session-tracker.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/context-bootstrap.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/process-guard.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/model-advisor.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/session-healthcheck.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/retro-logger.sh"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "CRAFT_CONCISE_BASH=suggest bash .claude/hooks/concise-bash.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

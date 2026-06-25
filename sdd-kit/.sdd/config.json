@@ -1,0 +1,33 @@
+{
+  "project": {
+    "name": ""
+  },
+  "stack": {
+    "language": "python",
+    "framework": null,
+    "test_runner": [],
+    "database": [],
+    "ui_library": null,
+    "orm": null,
+    "package_manager": null,
+    "monorepo": false
+  },
+  "conventions": {
+    "branch_pattern": "{type}/{story-id}-{descricao}",
+    "commit_format": "conventional",
+    "story_id_format": "STORY-{NNN}",
+    "adr_id_format": "ADR-{NNN}"
+  },
+  "extensions": {
+    "ddd": false,
+    "contract_testing": false
+  },
+  "mcps": {
+    "git": true,
+    "context7": true,
+    "markitdown": true,
+    "playwright": false,
+    "sonar": false,
+    "dbhub": false
+  }
+}

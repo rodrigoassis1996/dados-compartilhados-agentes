@@ -1,0 +1,48 @@
+---
+description: Craft.ai - brownfield onboarding guide when setting up memory files for an existing project
+globs: ".sdd/memory/**,.sdd/STACK.md,docs/blueprints/**"
+alwaysApply: false
+---
+
+# Brownfield — Onboarding de projeto existente
+
+Você está editando arquivos de memória ou blueprints. Isso indica onboarding de projeto existente (brownfield).
+
+## Se STACK.md não existir
+
+Oriente: `./sdd scan` no terminal.
+
+## Se PROJECT.md está vazio
+
+Leia o código e extraia:
+- O que o projeto faz, para quem, por quê
+- Glossário de termos de domínio
+- Links do repositório e board
+
+Não invente. Se não conseguir inferir, deixe `# TODO: preencher`.
+
+## Se DOMAIN.md está vazio
+
+Extraia do código:
+- Entidades principais com campos
+- Fluxos mais importantes (3-5)
+- Fronteiras externas
+
+## Blueprint da arquitetura atual
+
+Se `docs/blueprints/current-architecture.mermaid` não existir, crie com:
+- C4 nível 2: módulos, conexões, dependências externas
+
+## ADR-000
+
+Se `docs/adr/ADR-000-estado-atual.md` não existir, crie documentando:
+- Stack atual, padrões em uso, decisões implícitas
+- Não proponha soluções — apenas documente o estado
+
+## Para Claude Code
+
+Use o comando `/brownfield` para conduzir o processo completo com gates interativos.
+
+## Para Copilot
+
+Use `/brownfield` no Copilot Chat (prompt file).

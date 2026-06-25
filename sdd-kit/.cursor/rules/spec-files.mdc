@@ -1,0 +1,28 @@
+---
+description: Craft.ai - spec files rules and location enforcement
+globs: "specs/**"
+alwaysApply: false
+---
+
+# Spec files — localização e estrutura
+
+Você está em `specs/`. Todo planejamento vive aqui.
+
+## Estrutura por história
+
+```
+specs/{story-id}/
+├── story.md          # Persona, ação, benefício (obrigatório)
+├── spec.bdd.md       # Cenários BDD (obrigatório)
+├── analysis.md       # Análise estratégica (/analyze)
+├── blueprint.mermaid # Fluxo (se > 2 passos)
+└── tasks.md          # Breakdown de tasks
+```
+
+## Regras
+
+- Templates em `.sdd/templates/`
+- Leia `.sdd/memory/PROJECT.md` e `DOMAIN.md` antes de escrever
+- Não crie arquivos de código aqui
+- `story.md` primeiro, `spec.bdd.md` obrigatório
+- Nunca crie specs fora de `specs/`

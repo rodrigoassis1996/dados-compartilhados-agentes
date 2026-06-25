@@ -1,0 +1,28 @@
+---
+description: Craft.ai - lightweight mode for quick fixes and small changes via Cursor agent
+globs: "src/**,tests/**"
+alwaysApply: false
+---
+
+# Craft.ai — Modo leve (Cursor Agent)
+
+Para tarefas simples (fix, ajuste, refactor pequeno), use o agent do Cursor normalmente.
+
+## Antes de codificar
+
+1. Leia `.sdd/STACK.md` — convenções da stack
+2. Leia `.sdd/PLAYBOOK.md` — patterns e anti-patterns
+
+## Ao terminar
+
+Sugira ao dev: "Mudança feita. Rode `/sync` no Claude Code para manter spec e código alinhados."
+
+## Quando escalar para /feature
+
+Se durante a tarefa você perceber que:
+- Precisa de mais de 3 arquivos novos
+- Envolve decisão arquitetural
+- Muda um fluxo inteiro
+- Precisa de cenários BDD novos
+
+→ Pare e sugira: "Isso parece maior que um fix. Considere usar `/feature` para planejar."

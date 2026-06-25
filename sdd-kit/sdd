@@ -1,0 +1,368 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SDD_DIR="$SCRIPT_DIR/.sdd"
+SPECS_DIR="$SCRIPT_DIR/specs"
+DOCS_DIR="$SCRIPT_DIR/docs"
+
+R='\033[0;31m' G='\033[0;32m' B='\033[0;34m' Y='\033[1;33m' C='\033[0;36m' N='\033[0m' BD='\033[1m'
+
+cmd_hooks() {
+    local git_dir="$SCRIPT_DIR/.git"
+    local hooks_src="$SDD_DIR/hooks"
+    local hooks_dst="$git_dir/hooks"
+
+    if [ ! -d "$git_dir" ]; then
+        echo -e "\n  ${Y}Repositório git não encontrado.${N} Execute ${BD}git init${N} primeiro.\n"
+        return 1
+    fi
+
+    if [ ! -d "$hooks_src" ]; then
+        echo -e "\n  ${R}Diretório .sdd/hooks não encontrado.${N}\n"
+        return 1
+    fi
+
+    local installed=0
+    for hook_file in "$hooks_src"/*; do
+        [ -f "$hook_file" ] || continue
+        local hook_name
+        hook_name=$(basename "$hook_file")
+        local dst="$hooks_dst/$hook_name"
+
+        # Backup existing hook if it's not ours
+        if [ -f "$dst" ] && ! grep -q "Craft.ai" "$dst" 2>/dev/null; then
+            cp "$dst" "${dst}.bak"
+            echo -e "  ${Y}→${N} Hook existente salvo em ${BD}${hook_name}.bak${N}"
+        fi
+
+        cp "$hook_file" "$dst"
+        chmod +x "$dst"
+        echo -e "  ${G}✓${N} ${BD}${hook_name}${N} instalado"
+        installed=$((installed + 1))
+    done
+
+    if [ "$installed" -eq 0 ]; then
+        echo -e "  ${Y}Nenhum hook encontrado em .sdd/hooks/${N}"
+    else
+        echo -e "\n  ${BD}$installed hook(s) instalados.${N} Ativos a partir do próximo commit.\n"
+    fi
+}
+
+cmd_scaffold() {
+    local dirs=(".discovery" "specs" "docs/adr" "docs/blueprints" "docs/api")
+    local created=0
+
+    for dir in "${dirs[@]}"; do
+        if [ ! -d "$SCRIPT_DIR/$dir" ]; then
+            mkdir -p "$SCRIPT_DIR/$dir"
+            touch "$SCRIPT_DIR/$dir/.gitkeep"
+            created=$((created + 1))
+        fi
+    done
+
+    if [ "$created" -gt 0 ]; then
+        echo -e "  ${G}✓${N} ${BD}$created diretório(s)${N} criado(s)"
+    fi
+}
+
+cmd_setup() {
+    local name="${1:-}"
+    if [ -z "$name" ]; then
+        echo -e "${R}Uso:${N} ./sdd setup <nome-do-projeto>"
+        echo -e "  Ex: ./sdd setup meu-projeto"
+        exit 1
+    fi
+
+    if command -v python3 &>/dev/null; then
+        python3 -c "
+import json
+with open('$SDD_DIR/config.json') as f: c = json.load(f)
+c['project']['name'] = '$name'
+with open('$SDD_DIR/config.json', 'w') as f: json.dump(c, f, indent=2, ensure_ascii=False)
+"
+    fi
+
+    echo -e "\n${G}✓${N} Projeto ${BD}$name${N} inicializado"
+
+    # Scaffold directories
+    echo -e "\n  ${BD}Criando estrutura de pastas...${N}"
+    cmd_scaffold
+
+    # Install git hooks
+    if [ -d "$SCRIPT_DIR/.git" ]; then
+        echo -e "\n  ${BD}Instalando git hooks...${N}"
+        cmd_hooks
+    fi
+
+    # Auto-scan if there are source files
+    local has_source=false
+    for marker in package.json requirements.txt pyproject.toml pom.xml build.gradle go.mod Cargo.toml Gemfile composer.json pubspec.yaml tsconfig.json; do
+        if [ -f "$SCRIPT_DIR/$marker" ]; then
+            has_source=true
+            break
+        fi
+    done
+
+    if [ "$has_source" = true ]; then
+        echo -e "  Fonte de código detectada — executando scan...\n"
+        cmd_scan
+    else
+        echo -e "\n  ${BD}Próximos passos:${N}\n"
+        echo -e "  ${G}1.${N} No seu assistente de IA, execute ${BD}/init${N}"
+        echo -e "     Isso conduz a entrevista de descoberta e gera:"
+        echo -e "     ${B}•${N} .sdd/PROJECT-CONSTITUTION.md  — lei do projeto"
+        echo -e "     ${B}•${N} .sdd/memory/PROJECT.md        — contexto e glossário"
+        echo -e "     ${B}•${N} .sdd/memory/DOMAIN.md         — entidades e fronteiras"
+        echo -e "     ${B}•${N} docs/adr/ADR-000-foundation.md\n"
+        echo -e "  ${G}2.${N} Execute ${BD}./sdd new STORY-001${N} para criar sua primeira story"
+        echo -e "  ${G}3.${N} No seu assistente de IA, execute ${BD}/feature${N}\n"
+        echo -e "  ${Y}Dica:${N} Claude Code → /init | Cursor → abra PROJECT-CONSTITUTION.md | Copilot → cole .github/instructions/init.instructions.md no chat\n"
+    fi
+}
+
+cmd_scan() {
+    if ! command -v python3 &>/dev/null; then
+        echo -e "${R}python3 necessário para scan${N}"
+        exit 1
+    fi
+
+    echo -e "${BD}Scanning...${N}\n"
+
+    local result
+    result=$(python3 "$SDD_DIR/scripts/scan.py" "$SCRIPT_DIR" 2>/dev/null)
+
+    if [ $? -ne 0 ]; then
+        echo -e "${R}Erro no scan${N}"
+        exit 1
+    fi
+
+    # Parse results
+    local lang fw tests dbs ui orm pkg mono
+    lang=$(echo "$result" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('language') or '—')")
+    fw=$(echo "$result" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('framework') or '—')")
+    tests=$(echo "$result" | python3 -c "import sys,json; d=json.load(sys.stdin); print(', '.join(d.get('test_runner',[])) or '—')")
+    dbs=$(echo "$result" | python3 -c "import sys,json; d=json.load(sys.stdin); print(', '.join(d.get('database',[])) or '—')")
+    ui=$(echo "$result" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('ui_library') or '—')")
+    orm=$(echo "$result" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('orm') or '—')")
+    pkg=$(echo "$result" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('package_manager') or '—')")
+    mono=$(echo "$result" | python3 -c "import sys,json; d=json.load(sys.stdin); print('Sim' if d.get('monorepo') else 'Não')")
+
+    echo -e "  ${BD}Stack detectada:${N}"
+    echo -e ""
+    echo -e "  Linguagem:       ${C}$lang${N}"
+    echo -e "  Framework:       ${C}$fw${N}"
+    echo -e "  Test runner:     ${C}$tests${N}"
+    echo -e "  Banco de dados:  ${C}$dbs${N}"
+    echo -e "  UI Library:      ${C}$ui${N}"
+    echo -e "  ORM:             ${C}$orm${N}"
+    echo -e "  Package manager: ${C}$pkg${N}"
+    echo -e "  Monorepo:        ${C}$mono${N}"
+    echo -e ""
+    echo -e "  ${G}✓${N} ${BD}.sdd/STACK.md${N} gerado com convenções da stack"
+    echo -e "  ${G}✓${N} ${BD}.sdd/config.json${N} atualizado"
+    echo -e ""
+    echo -e "  Revise ${BD}.sdd/STACK.md${N} e ajuste o que precisar."
+
+    # Check if project has actual source code (not just config files)
+    local has_src=false
+    for dir in src app lib pages api routes controllers models services components; do
+        if [ -d "$SCRIPT_DIR/$dir" ]; then
+            has_src=true
+            break
+        fi
+    done
+
+    if [ "$has_src" = true ]; then
+        echo -e ""
+        echo -e "  ${Y}Código fonte detectado.${N} Para completar o setup:"
+        echo -e "  ${B}•${N} Projeto existente adotando Craft.ai: ${BD}/onboard${N}"
+        echo -e "    Gera: blueprint da arquitetura, inventário de domínio e ADR-000."
+        echo -e "  ${B}•${N} Projeto novo com scaffold inicial: ${BD}/init${N}"
+        echo -e "    Conduz entrevista e gera a Constituição do projeto.\n"
+    else
+        echo -e "\n"
+    fi
+}
+
+cmd_new() {
+    local story_id="${1:-}"
+    if [ -z "$story_id" ]; then
+        echo -e "${R}Uso:${N} ./sdd new <story-id>"
+        echo -e "  Ex: ./sdd new STORY-001"
+        exit 1
+    fi
+
+    local dir="$SPECS_DIR/$story_id"
+    if [ -d "$dir" ]; then
+        echo -e "${Y}Story $story_id já existe em specs/${N}"
+        exit 1
+    fi
+
+    mkdir -p "$dir"
+    sed "s/{STORY-ID}/$story_id/g" "$SDD_DIR/templates/story.md" > "$dir/story.md"
+    sed "s/{STORY-ID}/$story_id/g" "$SDD_DIR/templates/spec.bdd.md" > "$dir/spec.bdd.md"
+    sed "s/{STORY-ID}/$story_id/g" "$SDD_DIR/templates/tasks.md" > "$dir/tasks.md"
+
+    echo -e "\n${G}✓${N} Story ${BD}$story_id${N} criada\n"
+    echo -e "  ${B}•${N} specs/$story_id/story.md"
+    echo -e "  ${B}•${N} specs/$story_id/spec.bdd.md"
+    echo -e "  ${B}•${N} specs/$story_id/tasks.md\n"
+}
+
+cmd_discover() {
+    local DISC_DIR="$SCRIPT_DIR/.discovery"
+    echo -e "\n${BD}Craft.ai — Discoveries${N}\n"
+
+    if [ ! -d "$DISC_DIR" ] || [ -z "$(ls -A "$DISC_DIR" 2>/dev/null | grep -v README)" ]; then
+        echo -e "  Nenhum discovery ainda."
+        echo -e "  Use ${C}/discover${N} no Claude Code para iniciar o primeiro.\n"
+        return 0
+    fi
+
+    local total=0 in_progress=0 build=0 validate=0 defer=0 discard=0
+    local out_progress="" out_decided=""
+
+    for d in "$DISC_DIR"/*/; do
+        [ -d "$d" ] || continue
+        local did=$(basename "$d")
+        [ "$did" = "README.md" ] && continue
+        local decision_file="$d/decision.md"
+        local status="${Y}em progresso${N}"
+        local target=""
+        total=$((total + 1))
+
+        if [ -f "$decision_file" ]; then
+            if grep -qE '^\- \[x\] \*\*Construir' "$decision_file" 2>/dev/null; then
+                status="${G}Construir${N}"
+                target=$(grep -oE 'specs/[A-Z]+-[0-9]+' "$decision_file" 2>/dev/null | head -1)
+                [ -n "$target" ] && target=" → ${C}${target}${N}"
+                build=$((build + 1))
+            elif grep -qE '^\- \[x\] \*\*Validar' "$decision_file" 2>/dev/null; then
+                status="${Y}Validar${N}"
+                validate=$((validate + 1))
+            elif grep -qE '^\- \[x\] \*\*Diferir' "$decision_file" 2>/dev/null; then
+                status="${DIMMED:-\033[2m}Diferir${N}"
+                defer=$((defer + 1))
+            elif grep -qE '^\- \[x\] \*\*Descartar' "$decision_file" 2>/dev/null; then
+                status="${DIMMED:-\033[2m}Descartar${N}"
+                discard=$((discard + 1))
+            else
+                in_progress=$((in_progress + 1))
+                out_progress="${out_progress}    ${BD}${did}${N}  ${status}\n"
+                continue
+            fi
+            out_decided="${out_decided}    ${BD}${did}${N}  ${status}${target}\n"
+        else
+            in_progress=$((in_progress + 1))
+            out_progress="${out_progress}    ${BD}${did}${N}  ${status}\n"
+        fi
+    done
+
+    echo -e "  Total: $total  |  Em progresso: $in_progress  |  Construir: $build  |  Validar: $validate  |  Diferir: $defer  |  Descartar: $discard\n"
+
+    if [ -n "$out_progress" ]; then
+        echo -e "  ${BD}Em progresso:${N}"
+        echo -e "$out_progress"
+    fi
+
+    if [ -n "$out_decided" ]; then
+        echo -e "  ${BD}Decididos:${N}"
+        echo -e "$out_decided"
+    fi
+}
+
+cmd_status() {
+    echo -e "\n${BD}Craft.ai${N}\n"
+
+    if command -v python3 &>/dev/null && [ -f "$SDD_DIR/config.json" ]; then
+        local name
+        name=$(python3 -c "import json; print(json.load(open('$SDD_DIR/config.json'))['project'].get('name',''))" 2>/dev/null)
+        [ -n "$name" ] && echo -e "  Projeto: ${BD}$name${N}"
+    fi
+
+    # Discoveries
+    local disc_total=0 disc_open=0
+    if [ -d "$SCRIPT_DIR/.discovery" ]; then
+        for d in "$SCRIPT_DIR/.discovery"/*/; do
+            [ -d "$d" ] || continue
+            disc_total=$((disc_total + 1))
+            local dec="$d/decision.md"
+            if [ ! -f "$dec" ] || ! grep -qE '^\- \[x\]' "$dec" 2>/dev/null; then
+                disc_open=$((disc_open + 1))
+            fi
+        done
+    fi
+
+    local stories=0 adrs=0
+    [ -d "$SPECS_DIR" ] && stories=$(find "$SPECS_DIR" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
+    [ -d "$DOCS_DIR/adr" ] && adrs=$(find "$DOCS_DIR/adr" -name "ADR-*.md" 2>/dev/null | wc -l | tr -d ' ')
+
+    echo -e "  Discoveries: $disc_total  (em progresso: $disc_open)"
+    echo -e "  Stories:     $stories"
+    echo -e "  ADRs:        $adrs"
+
+    if [ "$disc_open" -gt 0 ]; then
+        echo -e "\n  ${Y}⚠ $disc_open discovery(s) sem decisão — rode ${C}./sdd discover${Y} para ver detalhes${N}"
+    fi
+
+    if [ "$stories" -gt 0 ]; then
+        echo -e "\n  ${BD}Stories:${N}"
+        for d in "$SPECS_DIR"/*/; do
+            [ -d "$d" ] || continue
+            local sid=$(basename "$d")
+            local spec="—" bp="—"
+            [ -s "$d/spec.bdd.md" ] && grep -q "Scenario" "$d/spec.bdd.md" 2>/dev/null && spec="${G}✓${N}"
+            [ -f "$d/blueprint.mermaid" ] && bp="${G}✓${N}"
+            echo -e "    $sid  spec:$spec  blueprint:$bp"
+        done
+    fi
+    echo ""
+}
+
+cmd_help() {
+    echo -e "\n${BD}Craft.ai${N}\n"
+    echo -e "  ${BD}Uso:${N} ./sdd <comando> [args]\n"
+    echo -e "  ${G}setup${N}    <nome>       Scaffolda estrutura + instala git hooks (auto-scan se detectar código)"
+    echo -e "  ${G}scaffold${N}             Cria pastas .discovery/, specs/, docs/adr|blueprints|api"
+    echo -e "  ${G}hooks${N}                Instala (ou reinstala) os git hooks do Craft.ai"
+    echo -e "  ${G}scan${N}                 Detecta stack e gera .sdd/STACK.md"
+    echo -e "  ${G}new${N}      <story-id>  Cria story em specs/"
+    echo -e "  ${G}discover${N}             Lista todos os discoveries e seus status"
+    echo -e "  ${G}status${N}               Status do projeto (discoveries + stories + ADRs)"
+    echo -e "  ${G}help${N}                 Esta ajuda\n"
+    echo -e "  ${Y}Deprecado:${N} ${G}init${N} (renomeado para ${G}setup${N})\n"
+    echo -e "  ${BD}Git hooks instalados:${N}"
+    echo -e "  ${C}commit-msg${N}   Valida formato Conventional Commits em todo commit"
+    echo -e "  ${C}pre-commit${N}   Valida nomenclatura de branch + avisa spec ausente\n"
+    echo -e "  ${BD}No Claude Code — Produto & Design:${N}"
+    echo -e "  ${G}/init${N}      Entrevista → Constituição + memórias (projeto novo)"
+    echo -e "  ${G}/onboard${N}   Analisa código existente → blueprint + domínio + ADR-000"
+    echo -e "  ${G}/discover${N}  Sessão de discovery → problema, hipótese, decisão"
+    echo -e "  ${G}/spec${N}      Sessão BDD a partir de um discovery decidido"
+    echo -e "  ${G}/plan${N}      Planejamento completo sem implementar\n"
+    echo -e "  ${BD}No Claude Code — Engineer & QA:${N}"
+    echo -e "  ${G}/implement${N} TDD a partir da spec aprovada"
+    echo -e "  ${G}/review${N}    Valida código vs spec + OWASP"
+    echo -e "  ${G}/sync${N}      Sincroniza spec ↔ código"
+    echo -e "  ${G}/analyze${N}   Análise estratégico antes de implementar"
+    echo -e "  ${G}/feature${N}   Pipeline completo: story → spec → TDD\n"
+}
+
+main() {
+    local cmd="${1:-help}"; shift 2>/dev/null || true
+    case "$cmd" in
+        setup)         cmd_setup "$@" ;;
+        scaffold)      cmd_scaffold ;;
+        init)          echo -e "${Y}⚠ \`./sdd init\` foi renomeado para \`./sdd setup\`.${N} Redirecionando...\n"; cmd_setup "$@" ;;
+        hooks)         cmd_hooks ;;
+        scan)          cmd_scan ;;
+        new)           cmd_new "$@" ;;
+        discover)      cmd_discover ;;
+        status)        cmd_status ;;
+        help|-h|--help) cmd_help ;;
+        *) echo -e "${R}Comando desconhecido:${N} $cmd"; cmd_help; exit 1 ;;
+    esac
+}
+
+main "$@"

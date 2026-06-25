@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Craft.ai — Framework Operacional para Times de Produto</title>
+<style>
+:root {
+  --primary: #6750A4;
+  --primary-light: #E8DEF8;
+  --primary-dark: #4A3780;
+  --on-primary: #FFFFFF;
+  --surface: #FFFBFE;
+  --surface-variant: #F5F0FA;
+  --on-surface: #1C1B1F;
+  --on-surface-variant: #49454F;
+  --outline: #79747E;
+  --green: #4CAF50;
+  --green-light: #E8F5E9;
+  --red: #B3261E;
+  --red-light: #FCEBEB;
+  --amber: #F9A825;
+  --amber-light: #FFF8E1;
+  --blue: #1976D2;
+  --blue-light: #E3F2FD;
+  --radius: 16px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--surface);
+  color: var(--on-surface);
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+/* Navigation */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: 12px 32px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  box-shadow: var(--shadow-lg);
+}
+.nav-brand { font-weight: 700; font-size: 18px; white-space: nowrap; }
+.nav-links { display: flex; gap: 4px; overflow-x: auto; flex: 1; }
+.nav-links a {
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.nav-links a:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+/* Sections */
+main { padding-top: 72px; }
+
+section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 64px 32px;
+}
+
+section:nth-child(even) { background: var(--surface-variant); }
+
+/* Typography */
+h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 16px;
+  letter-spacing: -1px;
+}
+h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  margin-bottom: 24px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--primary-light);
+}
+h3 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--on-surface);
+  margin: 24px 0 12px;
+}
+p { margin-bottom: 16px; color: var(--on-surface-variant); }
+strong { color: var(--on-surface); }
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 120px 32px 80px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: var(--on-primary);
+}
+.hero h1 { color: var(--on-primary); font-size: 3.5rem; }
+.hero p { color: rgba(255,255,255,0.9); font-size: 1.3rem; max-width: 700px; margin: 0 auto 32px; }
+.hero-tagline {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 1.1rem;
+  font-weight: 500;
+  backdrop-filter: blur(4px);
+}
+
+/* Cards */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin: 24px 0;
+}
+.card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(0,0,0,0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: var(--primary-dark); }
+.card-text { font-size: 0.9rem; color: var(--on-surface-variant); }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 24px;
+  font-size: 0.9rem;
+  background: white;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+th {
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+td {
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  color: var(--on-surface-variant);
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface-variant); }
+
+/* Code */
+code {
+  font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+  background: var(--primary-light);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  color: var(--primary-dark);
+}
+pre {
+  background: #1E1E2E;
+  color: #CDD6F4;
+  padding: 20px 24px;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  margin: 16px 0 24px;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  box-shadow: var(--shadow);
+}
+pre code { background: none; padding: 0; color: inherit; }
+
+/* Chips */
+.chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin: 2px 4px;
+}
+.chip-primary { background: var(--primary-light); color: var(--primary-dark); }
+.chip-green { background: var(--green-light); color: #2E7D32; }
+.chip-red { background: var(--red-light); color: var(--red); }
+.chip-amber { background: var(--amber-light); color: #E65100; }
+
+/* Diagram container */
+.diagram {
+  background: white;
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 24px 0;
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+.diagram svg { width: 100%; height: auto; max-height: 500px; }
+.diagram-title {
+  font-size: 0.85rem;
+  color: var(--outline);
+  text-align: center;
+  margin-top: 12px;
+  font-style: italic;
+}
+
+/* Flow boxes */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.flow-step {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.flow-arrow { color: var(--outline); font-size: 1.2rem; }
+
+/* Two columns */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+/* Highlight box */
+.highlight-box {
+  background: var(--primary-light);
+  border-left: 4px solid var(--primary);
+  padding: 16px 20px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin: 16px 0;
+}
+.highlight-box p { margin: 0; color: var(--primary-dark); font-weight: 500; }
+
+/* Comparison */
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 24px 0;
+}
+.comparison-bad {
+  background: var(--red-light);
+  border: 2px solid var(--red);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.comparison-good {
+  background: var(--green-light);
+  border: 2px solid var(--green);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.comparison-bad h4 { color: var(--red); margin-bottom: 12px; }
+.comparison-good h4 { color: #2E7D32; margin-bottom: 12px; }
+
+/* Print styles */
+@media print {
+  .nav { display: none; }
+  main { padding-top: 0; }
+  section { padding: 32px 0; page-break-inside: avoid; }
+  .hero { padding: 40px; }
+  .card { break-inside: avoid; }
+  .diagram { break-inside: avoid; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.5rem; }
+  .hero h1 { font-size: 2.2rem; }
+  .hero p { font-size: 1rem; }
+  .two-col, .comparison { grid-template-columns: 1fr; }
+  section { padding: 40px 16px; }
+  .nav { padding: 12px 16px; }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">Craft.ai</div>
+  <div class="nav-links">
+    <a href="#por-que">Por quê?</a>
+    <a href="#filosofia">Filosofia</a>
+    <a href="#papeis">Papéis</a>
+    <a href="#discovery">Discovery</a>
+    <a href="#constituicao">Constituição</a>
+    <a href="#fluxo">Fluxo</a>
+    <a href="#comandos">Comandos</a>
+    <a href="#seguranca">Segurança</a>
+    <a href="#estrutura">Estrutura</a>
+    <a href="#hooks">Hooks</a>
+    <a href="#ides">IDEs</a>
+    <a href="#referencias">Referências</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<section class="hero" style="max-width: none;">
+  <h1>Craft.ai</h1>
+  <p>Framework operacional para times de produto.<br>Discovery → Spec → Test → Code.</p>
+  <div class="hero-tagline">Discovery antes de especificar. Especificação antes de código. Teste antes de implementar.</div>
+</section>
+
+<!-- POR QUE -->
+<section id="por-que">
+  <h2>Por que Craft.ai?</h2>
+  <p>O modo tradicional de usar IA — mandar uma descrição no chat e copiar o código gerado — é rápido para protótipos, mas cria problemas em projetos reais: sem descoberta do problema real, sem spec, sem testes, sem decisões registradas, contexto perdido a cada sessão.</p>
+  <p>O Craft.ai estrutura a interação com IA em fases com artefatos persistidos. Cada fase produz um arquivo que a próxima fase consome. <strong>Nada existe apenas na conversa.</strong></p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 520" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif">
+      <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="500" fill="#2C2C2A">Modo tradicional vs Craft.ai</text>
+      <rect x="30" y="50" width="310" height="450" rx="16" fill="#FEF2F2" stroke="#DC2626" stroke-width="0.5"/>
+      <text x="185" y="78" text-anchor="middle" font-size="15" font-weight="600" fill="#791F1F">Tradicional — chat direto</text>
+      <text x="185" y="96" text-anchor="middle" font-size="11" fill="#A32D2D">"Faz um endpoint de login pra mim"</text>
+      <rect x="50" y="115" width="270" height="36" rx="6" fill="white" stroke="#DC2626" stroke-width="0.5"/>
+      <text x="185" y="137" text-anchor="middle" font-size="11" fill="#791F1F">Dev manda descrição vaga no chat</text>
+      <line x1="185" y1="151" x2="185" y2="165" stroke="#DC2626" stroke-width="1"/>
+      <rect x="50" y="167" width="270" height="36" rx="6" fill="white" stroke="#DC2626" stroke-width="0.5"/>
+      <text x="185" y="189" text-anchor="middle" font-size="11" fill="#791F1F">IA gera código direto (sem spec)</text>
+      <line x1="185" y1="203" x2="185" y2="217" stroke="#DC2626" stroke-width="1"/>
+      <rect x="50" y="219" width="270" height="36" rx="6" fill="white" stroke="#DC2626" stroke-width="0.5"/>
+      <text x="185" y="241" text-anchor="middle" font-size="11" fill="#791F1F">Dev copia e cola no projeto</text>
+      <line x1="185" y1="255" x2="185" y2="269" stroke="#DC2626" stroke-width="1"/>
+      <rect x="50" y="271" width="270" height="36" rx="6" fill="white" stroke="#DC2626" stroke-width="0.5"/>
+      <text x="185" y="293" text-anchor="middle" font-size="11" fill="#791F1F">Bug encontrado → volta pro chat</text>
+      <line x1="185" y1="307" x2="185" y2="321" stroke="#DC2626" stroke-width="1"/>
+      <rect x="50" y="323" width="270" height="36" rx="6" fill="white" stroke="#DC2626" stroke-width="0.5"/>
+      <text x="185" y="345" text-anchor="middle" font-size="11" fill="#791F1F">IA perde contexto → reexplica tudo</text>
+      <line x1="185" y1="359" x2="185" y2="373" stroke="#DC2626" stroke-width="1"/>
+      <rect x="50" y="375" width="270" height="36" rx="6" fill="white" stroke="#DC2626" stroke-width="0.5"/>
+      <text x="185" y="397" text-anchor="middle" font-size="11" fill="#791F1F">Spec? Teste? ADR? Nada registrado.</text>
+      <rect x="50" y="425" width="270" height="56" rx="8" fill="#FCEBEB" stroke="#DC2626" stroke-width="0.5"/>
+      <text x="185" y="447" text-anchor="middle" font-size="11" font-weight="600" fill="#791F1F">Resultado:</text>
+      <text x="185" y="465" text-anchor="middle" font-size="10" fill="#A32D2D">Código sem spec, sem teste, sem rastreabilidade.</text>
+      <text x="185" y="478" text-anchor="middle" font-size="10" fill="#A32D2D">Contexto perdido a cada sessão.</text>
+      <rect x="380" y="50" width="310" height="450" rx="16" fill="#F0FDF4" stroke="#16A34A" stroke-width="0.5"/>
+      <text x="535" y="78" text-anchor="middle" font-size="15" font-weight="600" fill="#27500A">Craft.ai — workflow estruturado</text>
+      <text x="535" y="96" text-anchor="middle" font-size="11" fill="#3B6D11">/discover → /feature → /review</text>
+      <rect x="400" y="115" width="270" height="36" rx="6" fill="white" stroke="#16A34A" stroke-width="0.5"/>
+      <text x="535" y="133" text-anchor="middle" font-size="11" fill="#27500A">Discovery: problema → hipótese → decisão</text>
+      <line x1="535" y1="151" x2="535" y2="165" stroke="#16A34A" stroke-width="1"/>
+      <rect x="400" y="167" width="270" height="36" rx="6" fill="white" stroke="#16A34A" stroke-width="0.5"/>
+      <text x="535" y="185" text-anchor="middle" font-size="11" fill="#27500A">Story + Spec BDD (Three Amigos) → Gate</text>
+      <line x1="535" y1="203" x2="535" y2="217" stroke="#16A34A" stroke-width="1"/>
+      <rect x="400" y="219" width="270" height="36" rx="6" fill="white" stroke="#16A34A" stroke-width="0.5"/>
+      <text x="535" y="237" text-anchor="middle" font-size="11" fill="#27500A">Blueprint + ADR (se fluxo > 2 passos)</text>
+      <line x1="535" y1="255" x2="535" y2="269" stroke="#16A34A" stroke-width="1"/>
+      <rect x="400" y="271" width="270" height="36" rx="6" fill="white" stroke="#16A34A" stroke-width="0.5"/>
+      <text x="535" y="289" text-anchor="middle" font-size="11" fill="#27500A">TDD: RED → GREEN → REFACTOR</text>
+      <line x1="535" y1="307" x2="535" y2="321" stroke="#16A34A" stroke-width="1"/>
+      <rect x="400" y="323" width="270" height="36" rx="6" fill="white" stroke="#16A34A" stroke-width="0.5"/>
+      <text x="535" y="341" text-anchor="middle" font-size="11" fill="#27500A">Review vs spec + OWASP + Playbook</text>
+      <line x1="535" y1="359" x2="535" y2="373" stroke="#16A34A" stroke-width="1"/>
+      <rect x="400" y="375" width="270" height="36" rx="6" fill="white" stroke="#16A34A" stroke-width="0.5"/>
+      <text x="535" y="393" text-anchor="middle" font-size="11" fill="#27500A">Sync: spec ↔ código sempre alinhados</text>
+      <rect x="400" y="425" width="270" height="56" rx="8" fill="#EAF3DE" stroke="#16A34A" stroke-width="0.5"/>
+      <text x="535" y="447" text-anchor="middle" font-size="11" font-weight="600" fill="#27500A">Resultado:</text>
+      <text x="535" y="465" text-anchor="middle" font-size="10" fill="#3B6D11">Código com spec, testes, ADRs, discovery.</text>
+      <text x="535" y="478" text-anchor="middle" font-size="10" fill="#3B6D11">Harness (Guides+Sensors) garante qualidade.</text>
+    </svg>
+  </div>
+</section>
+
+<!-- FILOSOFIA -->
+<section id="filosofia">
+  <h2>Filosofia</h2>
+  <div class="highlight-box">
+    <p>Discovery antes de especificar. Especificação antes de código. Teste antes de implementar. Segurança em todo cenário.</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-title">🔍 Discovery</div>
+      <div class="card-text">Entender o problema antes de decidir a solução.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 SDD</div>
+      <div class="card-text">A spec é o contrato. Código diverge → código errado.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🤝 BDD</div>
+      <div class="card-text">Requisitos como Given/When/Then — Three Amigos.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔴🟢🔄 TDD</div>
+      <div class="card-text">RED → GREEN → REFACTOR por cenário.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔒 Segurança</div>
+      <div class="card-text">OWASP Top 10 em cada review. Secrets nunca no código.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚙️ Princípios de Código</div>
+      <div class="card-text"><strong>KISS</strong> primeiro → <strong>SOLID</strong> no refactor → <strong>DRY</strong> quando padrão estabiliza.</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif">
+      <defs><marker id="tdd-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="500" fill="#2C2C2A">Ciclo TDD — princípio por fase</text>
+      <rect x="60" y="55" width="180" height="120" rx="12" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.5"/>
+      <text x="150" y="84" text-anchor="middle" font-size="15" font-weight="500" fill="#791F1F">RED — teste falha</text>
+      <text x="150" y="108" text-anchor="middle" font-size="12" fill="#A32D2D">Princípio: BDD</text>
+      <text x="150" y="128" text-anchor="middle" font-size="11" fill="#A32D2D">O teste traduz o cenário</text>
+      <text x="150" y="145" text-anchor="middle" font-size="11" fill="#A32D2D">Given / When / Then</text>
+      <text x="150" y="162" text-anchor="middle" font-size="11" fill="#A32D2D">Nada mais</text>
+      <line x1="240" y1="115" x2="278" y2="115" stroke="#888780" stroke-width="1.5" marker-end="url(#tdd-a)"/>
+      <rect x="280" y="55" width="180" height="120" rx="12" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+      <text x="370" y="84" text-anchor="middle" font-size="15" font-weight="500" fill="#27500A">GREEN — passa</text>
+      <text x="370" y="108" text-anchor="middle" font-size="12" fill="#3B6D11">Princípio: KISS</text>
+      <text x="370" y="128" text-anchor="middle" font-size="11" fill="#3B6D11">Mínimo para passar</text>
+      <text x="370" y="145" text-anchor="middle" font-size="11" fill="#3B6D11">Simples e óbvio</text>
+      <text x="370" y="162" text-anchor="middle" font-size="11" fill="#3B6D11">Zero abstração extra</text>
+      <line x1="460" y1="115" x2="498" y2="115" stroke="#888780" stroke-width="1.5" marker-end="url(#tdd-a)"/>
+      <rect x="500" y="55" width="180" height="120" rx="12" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="590" y="84" text-anchor="middle" font-size="15" font-weight="500" fill="#0C447C">REFACTOR</text>
+      <text x="590" y="108" text-anchor="middle" font-size="12" fill="#185FA5">Princípios: SOLID + DRY</text>
+      <text x="590" y="128" text-anchor="middle" font-size="11" fill="#185FA5">Estrutura com SRP</text>
+      <text x="590" y="145" text-anchor="middle" font-size="11" fill="#185FA5">Elimina duplicação</text>
+      <text x="590" y="162" text-anchor="middle" font-size="11" fill="#185FA5">Limita-se por KISS</text>
+      <path d="M590 175 L590 200 L150 200 L150 175" fill="none" stroke="#888780" stroke-width="1" stroke-dasharray="4 3" marker-start="url(#tdd-a)"/>
+      <text x="370" y="218" text-anchor="middle" font-size="12" fill="#888780">próximo cenário BDD</text>
+      <rect x="60" y="240" width="620" height="44" rx="8" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+      <text x="80" y="267" font-size="12" font-weight="500" fill="#2C2C2A">Prioridade:</text>
+      <rect x="170" y="250" width="80" height="24" rx="6" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <text x="210" y="266" text-anchor="middle" font-size="11" font-weight="500" fill="#085041">KISS</text>
+      <text x="260" y="267" font-size="11" fill="#888780">limita →</text>
+      <rect x="310" y="250" width="80" height="24" rx="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="350" y="266" text-anchor="middle" font-size="11" font-weight="500" fill="#3C3489">SOLID</text>
+      <text x="400" y="267" font-size="11" fill="#888780">guia →</text>
+      <rect x="440" y="250" width="80" height="24" rx="6" fill="#FAECE7" stroke="#993C1D" stroke-width="0.5"/>
+      <text x="480" y="266" text-anchor="middle" font-size="11" font-weight="500" fill="#712B13">DRY</text>
+      <text x="530" y="267" font-size="11" fill="#888780">regra de 3 →</text>
+      <rect x="600" y="250" width="70" height="24" rx="6" fill="#F1EFE8" stroke="#888780" stroke-width="0.5"/>
+      <text x="635" y="266" text-anchor="middle" font-size="11" font-weight="500" fill="#444441">Extrair</text>
+    </svg>
+    <div class="diagram-title">Ciclo TDD com princípios de código por fase</div>
+  </div>
+</section>
+
+<!-- PAPÉIS -->
+<section id="papeis">
+  <h2>Dois Papéis</h2>
+  <p>O Craft.ai opera com dois papéis distintos, cada um com comandos e artefatos específicos:</p>
+
+  <div class="comparison">
+    <div class="comparison-bad" style="background: var(--primary-light); border-color: var(--primary);">
+      <h4 style="color: var(--primary-dark);">Produto &amp; Design</h4>
+      <p style="color: var(--primary-dark);">Define o <strong>o quê</strong>: problema, hipótese, spec BDD</p>
+      <div>
+        <span class="chip chip-primary">/discover</span>
+        <span class="chip chip-primary">/plan</span>
+        <span class="chip chip-primary">/greenfield</span>
+        <span class="chip chip-primary">/brownfield</span>
+        <span class="chip chip-primary">/prototype</span>
+      </div>
+    </div>
+    <div class="comparison-good">
+      <h4>Engineer &amp; QA</h4>
+      <p style="color: #2E7D32;">Garante o <strong>como</strong>, qualidade e segurança</p>
+      <div>
+        <span class="chip chip-green">/feature</span>
+        <span class="chip chip-green">/implement</span>
+        <span class="chip chip-green">/review</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <p>Regra de ouro: o Engineer não escreve BDD — ele o consome. A spec é o contrato de entrada.</p>
+  </div>
+</section>
+
+<!-- DISCOVERY -->
+<section id="discovery">
+  <h2>Discovery</h2>
+  <p>Discovery é contínuo — não é uma fase que termina, é uma prática que acompanha o projeto do início ao fim. O <code>/discover</code> conduz sessões estruturadas que terminam com uma decisão explícita.</p>
+
+  <pre><code>/discover → .discovery/{DISC-ID}/
+               ├── problem.md      # persona, problema, impacto, evidências
+               ├── hypothesis.md   # hipótese + métricas + suposições críticas
+               └── decision.md     # Construir / Validar / Diferir / Descartar</code></pre>
+
+  <h3>Árvore de decisão</h3>
+  <table>
+    <tr><th>Decisão</th><th>Quando</th><th>Próximo passo</th></tr>
+    <tr><td><strong>Construir</strong></td><td>Hipótese clara, prioridade confirmada</td><td><code>/feature</code> → story + BDD + TDD</td></tr>
+    <tr><td><strong>Validar primeiro</strong></td><td>Suposição crítica incerta</td><td>Experimento / pesquisa antes de construir</td></tr>
+    <tr><td><strong>Diferir</strong></td><td>Válido, mas não agora</td><td>Registra condição de revisão</td></tr>
+    <tr><td><strong>Descartar</strong></td><td>Problema não confirmado ou fora de escopo</td><td>Registra motivo — evita repetir a discussão</td></tr>
+  </table>
+</section>
+
+<!-- CONSTITUIÇÃO -->
+<section id="constituicao">
+  <h2>A Constituição do Projeto</h2>
+  <p>O Craft.ai tem duas camadas de lei:</p>
+
+  <table>
+    <tr><th>Camada</th><th>Arquivo</th><th>O que define</th></tr>
+    <tr><td><strong>Lei universal</strong></td><td><code>.sdd/CONSTITUTION.md</code></td><td>Princípios invioláveis (Discovery First, Spec First, TDD, Security First, ADR)</td></tr>
+    <tr><td><strong>Lei do projeto</strong></td><td><code>.sdd/PROJECT-CONSTITUTION.md</code></td><td>Contrato específico <em>deste</em> software — gerado pelo <code>/greenfield</code></td></tr>
+  </table>
+
+  <pre><code>/greenfield gera:
+
+  PROJECT-CONSTITUTION.md     ← Lei do projeto
+  ├── Identidade (problema, usuários, tipo, horizonte)
+  ├── Lei do Domínio (princípios específicos e falsificáveis)
+  ├── Mandatos de Qualidade (invioláveis / críticos / desejáveis)
+  ├── Técnicas Prioritárias (patterns do PLAYBOOK calibrados)
+  ├── Fronteiras e Integrações
+  ├── Acordos do Time
+  └── Emendas (versionadas)
+
+  memory/PROJECT.md           ← Contexto e glossário
+  memory/DOMAIN.md            ← Entidades e fronteiras
+  docs/adr/ADR-000-foundation.md</code></pre>
+</section>
+
+<!-- FLUXO COMPLETO -->
+<section id="fluxo">
+  <h2>Fluxo Completo</h2>
+
+  <div class="flow">
+    <span class="flow-step">Problema</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">/discover</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">Decisão: Construir</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">/feature</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">TDD</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">/review</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">Sensor sync</span>
+  </div>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif">
+      <defs><marker id="fp-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="500" fill="#2C2C2A">Feature pipeline — Discovery First</text>
+      <rect x="20" y="55" width="120" height="50" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="0.5"/>
+      <text x="80" y="76" text-anchor="middle" font-size="12" font-weight="500" fill="#854F0B">Discovery</text>
+      <text x="80" y="92" text-anchor="middle" font-size="10" fill="#D97706">/discover</text>
+      <line x1="140" y1="80" x2="165" y2="80" stroke="#888780" stroke-width="1.5" marker-end="url(#fp-a)"/>
+      <rect x="167" y="55" width="80" height="50" rx="25" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+      <text x="207" y="76" text-anchor="middle" font-size="11" font-weight="500" fill="#633806">Gate 1</text>
+      <text x="207" y="92" text-anchor="middle" font-size="9" fill="#854F0B">Construir?</text>
+      <line x1="247" y1="80" x2="272" y2="80" stroke="#888780" stroke-width="1.5" marker-end="url(#fp-a)"/>
+      <rect x="274" y="55" width="120" height="50" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="334" y="76" text-anchor="middle" font-size="12" font-weight="500" fill="#3C3489">Story</text>
+      <text x="334" y="92" text-anchor="middle" font-size="10" fill="#534AB7">story.md</text>
+      <line x1="394" y1="80" x2="419" y2="80" stroke="#888780" stroke-width="1.5" marker-end="url(#fp-a)"/>
+      <rect x="421" y="55" width="120" height="50" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="481" y="76" text-anchor="middle" font-size="12" font-weight="500" fill="#3C3489">Spec BDD</text>
+      <text x="481" y="92" text-anchor="middle" font-size="10" fill="#534AB7">Three Amigos</text>
+      <line x1="541" y1="80" x2="566" y2="80" stroke="#888780" stroke-width="1.5" marker-end="url(#fp-a)"/>
+      <rect x="568" y="55" width="80" height="50" rx="25" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
+      <text x="608" y="76" text-anchor="middle" font-size="11" font-weight="500" fill="#633806">Gate 2</text>
+      <text x="608" y="92" text-anchor="middle" font-size="9" fill="#854F0B">spec OK?</text>
+      <line x1="608" y1="105" x2="608" y2="135" stroke="#888780" stroke-width="1.5" marker-end="url(#fp-a)"/>
+      <rect x="538" y="137" width="140" height="50" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <text x="608" y="158" text-anchor="middle" font-size="12" font-weight="500" fill="#085041">Blueprint + ADR</text>
+      <text x="608" y="174" text-anchor="middle" font-size="10" fill="#0F6E56">se fluxo > 2 passos</text>
+      <line x1="608" y1="187" x2="608" y2="217" stroke="#888780" stroke-width="1.5" marker-end="url(#fp-a)"/>
+      <rect x="40" y="219" width="640" height="100" rx="12" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+      <text x="360" y="244" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A">Ciclo TDD — Engineer &amp; QA — para cada cenário BDD</text>
+      <rect x="70" y="262" width="150" height="40" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.5"/>
+      <text x="145" y="280" text-anchor="middle" font-size="13" font-weight="500" fill="#791F1F">RED</text>
+      <text x="145" y="294" text-anchor="middle" font-size="10" fill="#A32D2D">teste falha</text>
+      <line x1="220" y1="282" x2="260" y2="282" stroke="#888780" stroke-width="1.5" marker-end="url(#fp-a)"/>
+      <rect x="262" y="262" width="150" height="40" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+      <text x="337" y="280" text-anchor="middle" font-size="13" font-weight="500" fill="#27500A">GREEN — KISS</text>
+      <text x="337" y="294" text-anchor="middle" font-size="10" fill="#3B6D11">mínimo para passar</text>
+      <line x1="412" y1="282" x2="452" y2="282" stroke="#888780" stroke-width="1.5" marker-end="url(#fp-a)"/>
+      <rect x="454" y="262" width="200" height="40" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="554" y="280" text-anchor="middle" font-size="13" font-weight="500" fill="#0C447C">REFACTOR — SOLID+DRY</text>
+      <text x="554" y="294" text-anchor="middle" font-size="10" fill="#185FA5">mantendo verde</text>
+      <path d="M554 302 L554 320 L145 320 L145 302" fill="none" stroke="#888780" stroke-width="1" stroke-dasharray="4 3" marker-start="url(#fp-a)"/>
+      <text x="350" y="335" text-anchor="middle" font-size="11" fill="#888780">próximo cenário</text>
+      <text x="360" y="370" text-anchor="middle" font-size="11" fill="#5F5E5A">Spec aprovada pelo Produto &amp; Design é o gate que libera a implementação pelo Engineer &amp; QA</text>
+    </svg>
+    <div class="diagram-title">Pipeline completo: Discovery → Spec → TDD</div>
+  </div>
+
+  <h3>Closed Loop — spec e código nunca divergem</h3>
+  <div class="diagram">
+    <svg viewBox="0 0 720 440" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif">
+      <defs><marker id="cl-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="500" fill="#2C2C2A">Closed loop — spec e código nunca divergem</text>
+      <rect x="260" y="45" width="200" height="50" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="0.5"/>
+      <text x="360" y="66" text-anchor="middle" font-size="11" font-weight="500" fill="#854F0B">.discovery/{DISC-ID}/</text>
+      <text x="360" y="82" text-anchor="middle" font-size="10" fill="#D97706">problem + hypothesis + decision</text>
+      <line x1="360" y1="95" x2="360" y2="140" stroke="#D97706" stroke-width="1.5" marker-end="url(#cl-a)"/>
+      <text x="395" y="120" font-size="9" fill="#D97706">decisão: Construir</text>
+      <rect x="250" y="145" width="220" height="100" rx="16" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1"/>
+      <text x="360" y="180" text-anchor="middle" font-size="16" font-weight="600" fill="#085041">specs/{id}/</text>
+      <text x="360" y="200" text-anchor="middle" font-size="11" fill="#0F6E56">story + spec.bdd + blueprint</text>
+      <text x="360" y="217" text-anchor="middle" font-size="11" fill="#0F6E56">tasks</text>
+      <rect x="30" y="60" width="170" height="50" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="115" y="81" text-anchor="middle" font-size="11" font-weight="500" fill="#3C3489">Requisito muda</text>
+      <text x="115" y="97" text-anchor="middle" font-size="10" fill="#534AB7">/feature ou /discover</text>
+      <path d="M200 85 L250 165" fill="none" stroke="#534AB7" stroke-width="1.5" marker-end="url(#cl-a)"/>
+      <rect x="520" y="60" width="170" height="50" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.5"/>
+      <text x="605" y="81" text-anchor="middle" font-size="11" font-weight="500" fill="#712B13">Código muda</text>
+      <text x="605" y="97" text-anchor="middle" font-size="10" fill="#993C1D">refactor, fix, PR</text>
+      <path d="M520 85 L470 165" fill="none" stroke="#993C1D" stroke-width="1.5" marker-end="url(#cl-a)"/>
+      <rect x="50" y="300" width="170" height="60" rx="8" fill="#F1EFE8" stroke="#888780" stroke-width="0.5"/>
+      <text x="135" y="326" text-anchor="middle" font-size="12" font-weight="500" fill="#444441">src/ + tests/</text>
+      <text x="135" y="344" text-anchor="middle" font-size="10" fill="#888780">código de produção</text>
+      <path d="M250 235 L180 300" fill="none" stroke="#0F6E56" stroke-width="1.5" marker-end="url(#cl-a)"/>
+      <rect x="500" y="300" width="170" height="60" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+      <text x="585" y="326" text-anchor="middle" font-size="12" font-weight="500" fill="#27500A">/review</text>
+      <text x="585" y="344" text-anchor="middle" font-size="10" fill="#3B6D11">valida código vs spec</text>
+      <path d="M470 235 L540 300" fill="none" stroke="#3B6D11" stroke-width="1.5" marker-end="url(#cl-a)"/>
+      <path d="M220 330 L500 330" fill="none" stroke="#534AB7" stroke-width="1" stroke-dasharray="5 3"/>
+      <text x="360" y="350" text-anchor="middle" font-size="10" fill="#534AB7">sensor sync mantém alinhado</text>
+      <path d="M135 360 Q135 400 360 400 Q585 400 585 360" fill="none" stroke="#888780" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#cl-a)"/>
+      <text x="360" y="420" text-anchor="middle" font-size="10" fill="#888780">próxima feature ou iteração → novo /discover</text>
+      <text x="360" y="436" text-anchor="middle" font-size="10" fill="#64748B">Produto &amp; Design (spec) ↔ Engineer &amp; QA (código)</text>
+    </svg>
+    <div class="diagram-title">O harness garante que spec e código nunca divergem</div>
+  </div>
+</section>
+
+<!-- COMANDOS -->
+<section id="comandos">
+  <h2>Comandos</h2>
+
+  <h3>Produto &amp; Design</h3>
+  <table>
+    <tr><th>Comando</th><th>O que faz</th><th>Quando usar</th></tr>
+    <tr><td><code>/greenfield</code></td><td>Entrevista → Constituição + memórias</td><td>Início absoluto — projeto novo</td></tr>
+    <tr><td><code>/brownfield</code></td><td>Analisa código + detecta conflitos</td><td>Projeto existente adotando Craft.ai</td></tr>
+    <tr><td><code>/discover</code></td><td>Sessão de discovery: problema → hipótese → decisão</td><td>Antes de qualquer spec</td></tr>
+    <tr><td><code>/plan</code></td><td>Planeja sem implementar: story + spec + blueprint + tasks</td><td>Planejamento completo sem código agora</td></tr>
+    <tr><td><code>/prototype</code></td><td>Protótipo HTML navegável a partir de spec com UI</td><td>Validação visual antes de implementar</td></tr>
+  </table>
+
+  <h3>Engineer &amp; QA</h3>
+  <table>
+    <tr><th>Comando</th><th>O que faz</th><th>Quando usar</th></tr>
+    <tr><td><code>/feature</code></td><td>Pipeline completo: captura → análise → spec → TDD → sync</td><td>Pipeline unificado (solo ou time pequeno)</td></tr>
+    <tr><td><code>/implement</code></td><td>TDD a partir da spec + sync automático (sensor)</td><td>Spec aprovada pelo produto</td></tr>
+    <tr><td><code>/review</code></td><td>Valida código vs spec + checklist OWASP Top 10</td><td>Pós-implementação</td></tr>
+  </table>
+
+  <h3>Utilitários (transversais)</h3>
+  <table>
+    <tr><th>Comando</th><th>O que faz</th><th>Quando usar</th></tr>
+    <tr><td><code>/concise</code></td><td>Modo de comunicação enxuta — comprime a prosa, nunca código/BDD/comandos/segurança</td><td>Respostas mais curtas, economia de tokens</td></tr>
+    <tr><td><code>/compress-memory</code></td><td>Compacta <code>.sdd/memory/*.md</code> preservando todos os fatos e decisões</td><td>Quando a memória do projeto crescer</td></tr>
+  </table>
+
+  <h3>Comandos absorvidos (harness pattern)</h3>
+  <table>
+    <tr><th>Antigo</th><th>Absorvido por</th><th>Papel no harness</th></tr>
+    <tr><td><code>/spec</code></td><td><code>/feature</code> (Fase 4)</td><td>Spec BDD é gerada dentro do pipeline</td></tr>
+    <tr><td><code>/analyze</code></td><td><code>/feature</code> (Fase 2)</td><td>Análise estratégica auto-invocada</td></tr>
+    <tr><td><code>/sync</code></td><td><code>/implement</code> (Sensor)</td><td>Sync automático pós-TDD garante alinhamento</td></tr>
+    <tr><td><code>/onboard</code></td><td><code>/brownfield</code></td><td>Renomeado — nome mais claro</td></tr>
+    <tr><td><code>/init</code></td><td><code>/greenfield</code> (Copilot)</td><td>No Claude Code, <code>/init</code> continua nativo</td></tr>
+  </table>
+
+  <h3>Dois fluxos de implementação</h3>
+  <pre><code>Fluxo padrão (PD → EQA):
+  /discover → decisão Construir → /feature → /review
+
+Fluxo Jira/Azure (story já refinada externamente):
+  story nos ACs → /implement (sensor gera spec) → /review</code></pre>
+</section>
+
+<!-- SEGURANÇA -->
+<section id="seguranca">
+  <h2>Segurança</h2>
+  <p>Segurança é responsabilidade do Engineer &amp; QA — não é uma fase separada, é uma <strong>dimensão de cada cenário implementado</strong>.</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 520" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif">
+      <defs><marker id="sec-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="500" fill="#2C2C2A">Segurança — dimensão transversal, não fase separada</text>
+      <rect x="180" y="45" width="360" height="36" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.8"/>
+      <text x="360" y="68" text-anchor="middle" font-size="12" font-weight="600" fill="#791F1F">Security First — CONSTITUTION.md princípio #2</text>
+      <rect x="30" y="100" width="320" height="180" rx="16" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="190" y="125" text-anchor="middle" font-size="14" font-weight="600" fill="#0C447C">Sensores Computacionais</text>
+      <text x="190" y="143" text-anchor="middle" font-size="10" fill="#64748B">determinísticos, rápidos, automáticos</text>
+      <rect x="50" y="158" width="280" height="28" rx="6" fill="white" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="190" y="176" text-anchor="middle" font-size="11" fill="#0C447C">pre-commit hook: secrets, .env, padrões perigosos</text>
+      <rect x="50" y="192" width="280" height="28" rx="6" fill="white" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="190" y="210" text-anchor="middle" font-size="11" fill="#0C447C">linters + type checkers: injection patterns</text>
+      <rect x="50" y="226" width="280" height="28" rx="6" fill="white" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="190" y="244" text-anchor="middle" font-size="11" fill="#0C447C">healthcheck: deps vulneráveis (CVE scan)</text>
+      <rect x="370" y="100" width="320" height="180" rx="16" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="530" y="125" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Sensores Inferenciais</text>
+      <text x="530" y="143" text-anchor="middle" font-size="10" fill="#64748B">LLM-based, semânticos, /review</text>
+      <rect x="390" y="158" width="280" height="28" rx="6" fill="white" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="530" y="176" text-anchor="middle" font-size="11" fill="#3C3489">Broken Access Control (A01)</text>
+      <rect x="390" y="192" width="280" height="28" rx="6" fill="white" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="530" y="210" text-anchor="middle" font-size="11" fill="#3C3489">Insecure Design (A04)</text>
+      <rect x="390" y="226" width="280" height="28" rx="6" fill="white" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="530" y="244" text-anchor="middle" font-size="11" fill="#3C3489">Auth Failures + Integrity + SSRF (A07-A10)</text>
+      <rect x="30" y="300" width="660" height="100" rx="12" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+      <text x="360" y="325" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">Cobertura OWASP Top 10 por camada</text>
+      <rect x="50" y="340" width="180" height="22" rx="4" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="140" y="355" text-anchor="middle" font-size="10" font-weight="500" fill="#0C447C">Automático: A02, A03, A05, A06, A10</text>
+      <rect x="245" y="340" width="200" height="22" rx="4" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="345" y="355" text-anchor="middle" font-size="10" font-weight="500" fill="#3C3489">Inferencial: A01, A04, A07, A08, A09</text>
+      <rect x="460" y="340" width="210" height="22" rx="4" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+      <text x="565" y="355" text-anchor="middle" font-size="10" font-weight="500" fill="#27500A">Todos cobertos no /review checklist</text>
+      <text x="360" y="388" text-anchor="middle" font-size="11" fill="#5F5E5A">Nenhum secret no código. Nenhum input externo confiável sem validação.</text>
+      <rect x="30" y="420" width="660" height="86" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="0.5"/>
+      <text x="360" y="445" text-anchor="middle" font-size="13" font-weight="600" fill="#854F0B">Onde segurança atua no fluxo</text>
+      <rect x="50" y="458" width="130" height="34" rx="6" fill="white" stroke="#D97706" stroke-width="0.5"/>
+      <text x="115" y="472" text-anchor="middle" font-size="10" font-weight="500" fill="#854F0B">RED (TDD)</text>
+      <text x="115" y="485" text-anchor="middle" font-size="9" fill="#64748B">cenário inclui threat</text>
+      <rect x="195" y="458" width="130" height="34" rx="6" fill="white" stroke="#D97706" stroke-width="0.5"/>
+      <text x="260" y="472" text-anchor="middle" font-size="10" font-weight="500" fill="#854F0B">GREEN (impl)</text>
+      <text x="260" y="485" text-anchor="middle" font-size="9" fill="#64748B">validação + sanitização</text>
+      <rect x="340" y="458" width="130" height="34" rx="6" fill="white" stroke="#D97706" stroke-width="0.5"/>
+      <text x="405" y="472" text-anchor="middle" font-size="10" font-weight="500" fill="#854F0B">pre-commit</text>
+      <text x="405" y="485" text-anchor="middle" font-size="9" fill="#64748B">bloqueia secrets</text>
+      <rect x="485" y="458" width="130" height="34" rx="6" fill="white" stroke="#D97706" stroke-width="0.5"/>
+      <text x="550" y="472" text-anchor="middle" font-size="10" font-weight="500" fill="#854F0B">/review</text>
+      <text x="550" y="485" text-anchor="middle" font-size="9" fill="#64748B">OWASP Top 10 check</text>
+      <text x="360" y="515" text-anchor="middle" font-size="11" fill="#888780">Segurança é uma dimensão de cada cenário BDD — não uma fase final.</text>
+    </svg>
+    <div class="diagram-title">Camadas de segurança: computacional + inferencial</div>
+  </div>
+
+  <h3>Pre-commit hook — o que detecta</h3>
+  <table>
+    <tr><th>O que detecta</th><th>OWASP</th><th>Comportamento</th></tr>
+    <tr><td>Arquivo <code>.env</code> staged</td><td>A05</td><td><span class="chip chip-red">Bloqueia</span></td></tr>
+    <tr><td>Secrets hardcoded (AWS, OpenAI, GitHub, Slack, JWT, RSA keys…)</td><td>A02</td><td><span class="chip chip-red">Bloqueia</span></td></tr>
+    <tr><td>Padrões perigosos (<code>innerHTML</code>, SQL concatenado, <code>eval</code>…)</td><td>A03</td><td><span class="chip chip-amber">Avisa</span></td></tr>
+  </table>
+</section>
+
+<!-- ESTRUTURA -->
+<section id="estrutura">
+  <h2>Estrutura de Arquivos</h2>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif">
+      <defs><marker id="af-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="500" fill="#2C2C2A">Fluxo de artefatos</text>
+      <text x="100" y="56" text-anchor="middle" font-size="12" font-weight="500" fill="#888780">Discovery</text>
+      <text x="310" y="56" text-anchor="middle" font-size="12" font-weight="500" fill="#888780">Especificação</text>
+      <text x="560" y="56" text-anchor="middle" font-size="12" font-weight="500" fill="#888780">Instrumentação</text>
+      <rect x="25" y="70" width="150" height="44" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="0.5"/>
+      <text x="100" y="88" text-anchor="middle" font-size="12" font-weight="500" fill="#854F0B">problem.md</text>
+      <text x="100" y="104" text-anchor="middle" font-size="10" fill="#D97706">persona / situação / impacto</text>
+      <rect x="25" y="120" width="150" height="44" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="0.5"/>
+      <text x="100" y="138" text-anchor="middle" font-size="12" font-weight="500" fill="#854F0B">hypothesis.md</text>
+      <text x="100" y="154" text-anchor="middle" font-size="10" fill="#D97706">hipótese + suposições</text>
+      <rect x="25" y="170" width="150" height="44" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="0.5"/>
+      <text x="100" y="188" text-anchor="middle" font-size="12" font-weight="500" fill="#854F0B">decision.md</text>
+      <text x="100" y="204" text-anchor="middle" font-size="10" fill="#D97706">Construir / Diferir / Descartar</text>
+      <line x1="175" y1="142" x2="210" y2="142" stroke="#888780" stroke-width="1" marker-end="url(#af-a)"/>
+      <rect x="212" y="70" width="150" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="287" y="88" text-anchor="middle" font-size="12" font-weight="500" fill="#3C3489">story.md</text>
+      <text x="287" y="104" text-anchor="middle" font-size="10" fill="#534AB7">persona / ação / benefício</text>
+      <rect x="212" y="120" width="150" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="287" y="138" text-anchor="middle" font-size="12" font-weight="500" fill="#3C3489">spec.bdd.md</text>
+      <text x="287" y="154" text-anchor="middle" font-size="10" fill="#534AB7">cenários BDD</text>
+      <rect x="212" y="170" width="150" height="44" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <text x="287" y="188" text-anchor="middle" font-size="12" font-weight="500" fill="#085041">tasks.md</text>
+      <text x="287" y="204" text-anchor="middle" font-size="10" fill="#0F6E56">breakdown ordenado</text>
+      <line x1="362" y1="142" x2="397" y2="142" stroke="#888780" stroke-width="1" marker-end="url(#af-a)"/>
+      <rect x="399" y="70" width="160" height="44" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <text x="479" y="88" text-anchor="middle" font-size="12" font-weight="500" fill="#085041">blueprint.mermaid</text>
+      <text x="479" y="104" text-anchor="middle" font-size="10" fill="#0F6E56">fluxo / arquitetura (se >2 passos)</text>
+      <rect x="399" y="120" width="160" height="44" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.5"/>
+      <text x="479" y="138" text-anchor="middle" font-size="12" font-weight="500" fill="#712B13">ADR-NNN.md</text>
+      <text x="479" y="154" text-anchor="middle" font-size="10" fill="#993C1D">decisões arquiteturais</text>
+      <rect x="25" y="250" width="280" height="140" rx="16" fill="#FFFBEB" stroke="#D97706" stroke-width="0.5"/>
+      <text x="165" y="278" text-anchor="middle" font-size="14" font-weight="500" fill="#854F0B">.discovery/{DISC-ID}/ — artefatos de discovery</text>
+      <rect x="45" y="295" width="110" height="32" rx="6" fill="white" stroke="#D97706" stroke-width="0.5"/>
+      <text x="100" y="315" text-anchor="middle" font-size="10" font-weight="500" fill="#854F0B">problem.md</text>
+      <rect x="165" y="295" width="110" height="32" rx="6" fill="white" stroke="#D97706" stroke-width="0.5"/>
+      <text x="220" y="315" text-anchor="middle" font-size="10" font-weight="500" fill="#854F0B">hypothesis.md</text>
+      <rect x="100" y="340" width="110" height="32" rx="6" fill="white" stroke="#D97706" stroke-width="0.5"/>
+      <text x="155" y="360" text-anchor="middle" font-size="10" font-weight="500" fill="#854F0B">decision.md</text>
+      <rect x="325" y="250" width="370" height="140" rx="16" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+      <text x="510" y="278" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A">specs/{story-id}/ — spec e implementação</text>
+      <rect x="345" y="295" width="90" height="32" rx="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="390" y="315" text-anchor="middle" font-size="10" font-weight="500" fill="#3C3489">story.md</text>
+      <rect x="445" y="295" width="100" height="32" rx="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="495" y="315" text-anchor="middle" font-size="10" font-weight="500" fill="#3C3489">spec.bdd.md</text>
+      <rect x="555" y="295" width="120" height="32" rx="6" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <text x="615" y="315" text-anchor="middle" font-size="10" font-weight="500" fill="#085041">blueprint + tasks</text>
+      <text x="510" y="370" text-anchor="middle" font-size="11" fill="#5F5E5A">ADRs: docs/adr/ (globais ao projeto)</text>
+      <text x="360" y="412" text-anchor="middle" font-size="12" fill="#5F5E5A">Cada fase lê o que a anterior produziu. Discovery → Spec → Implementação.</text>
+    </svg>
+    <div class="diagram-title">Artefatos produzidos em cada fase</div>
+  </div>
+
+  <pre><code>.discovery/                    # Discovery contínuo (Produto &amp; Design)
+└── {DISC-ID}-{slug}/
+    ├── problem.md             # Persona, problema, impacto, evidências
+    ├── hypothesis.md          # Hipótese + métricas + suposições críticas
+    └── decision.md            # Construir / Validar / Diferir / Descartar
+
+.sdd/                          # Framework core (compartilhado com o time)
+├── CONSTITUTION.md            # Regras invioláveis
+├── PROJECT-CONSTITUTION.md    # Lei específica do projeto
+├── PLAYBOOK.md                # Patterns, anti-patterns, OWASP Top 10
+├── STACK.md                   # Stack detectada (gerado por ./sdd scan)
+├── memory/
+│   ├── PROJECT.md             # Contexto e glossário
+│   ├── DOMAIN.md              # Entidades, fluxos, fronteiras
+│   └── DECISIONS.md           # Índice de ADRs
+└── templates/                 # Templates de artefatos
+
+specs/                         # Artefatos de implementação por história
+└── {story-id}/
+    ├── story.md               # Persona, ação, benefício
+    ├── spec.bdd.md            # Cenários BDD (Three Amigos)
+    ├── blueprint.mermaid      # Diagrama (se fluxo > 2 passos)
+    └── tasks.md               # Breakdown de tasks
+
+docs/adr/                      # Architecture Decision Records</code></pre>
+</section>
+
+<!-- HOOKS -->
+<section id="hooks">
+  <h2>Claude Code Hooks</h2>
+  <p>Hooks automatizam contexto, validação e auditoria sem intervenção manual:</p>
+
+  <table>
+    <tr><th>Evento</th><th>Hook</th><th>O que faz</th></tr>
+    <tr><td>UserPromptSubmit</td><td><code>session-tracker</code></td><td>Registra início de sessão e turno</td></tr>
+    <tr><td>UserPromptSubmit</td><td><code>context-bootstrap</code></td><td>Injeta contexto do projeto (.sdd/memory/)</td></tr>
+    <tr><td>UserPromptSubmit</td><td><code>process-guard</code></td><td>Bloqueia /review e /feature se sync pendente</td></tr>
+    <tr><td>PreToolUse:Bash</td><td><code>concise-bash</code></td><td>Sugere forma enxuta de comandos verbosos (economia de tokens)</td></tr>
+    <tr><td>UserPromptSubmit</td><td><code>model-advisor</code></td><td>Recomenda modelo ideal por comando</td></tr>
+    <tr><td>Stop</td><td><code>session-healthcheck</code></td><td>Auditoria silenciosa pós-resposta</td></tr>
+    <tr><td>Stop</td><td><code>retro-logger</code></td><td>Persiste métricas em .sdd/metrics/sessions/</td></tr>
+  </table>
+
+  <h3>Harness: Guides + Sensors</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-title">📐 Guides (feedforward)</div>
+      <div class="card-text">Spec BDD, Constituição, PLAYBOOK, templates — direcionam o comportamento antes da execução.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📡 Sensors (feedback)</div>
+      <div class="card-text">Sync automático, review, healthcheck, pre-commit — detectam desvios após a execução.</div>
+    </div>
+  </div>
+
+  <h3>Copilot e Cursor — hooks embutidos nos comandos</h3>
+  <p>Copilot e Cursor não executam hooks de ciclo de vida. A lógica regulatória é internalizada em cada comando (ou degradada com nota de portabilidade):</p>
+  <table>
+    <tr><th>Hook Claude Code</th><th>Equivalente Copilot / Cursor</th></tr>
+    <tr><td><code>context-bootstrap</code></td><td>Bloco "Contexto / Pré-condições" em cada comando</td></tr>
+    <tr><td><code>process-guard</code></td><td>Bloco "Process guard" em /review e /feature (o agente checa <code>.sdd/.pending-sync</code>)</td></tr>
+    <tr><td><code>model-advisor</code></td><td>Copilot: frontmatter <code>model:</code>. Cursor: nota de orientação de modelo</td></tr>
+    <tr><td><code>concise-bash</code></td><td>Sem equivalente nativo (economia só na entrada do Claude Code)</td></tr>
+    <tr><td><code>session-healthcheck</code></td><td>Copilot: comando manual <code>/healthcheck</code></td></tr>
+    <tr><td><code>session-tracker</code> / <code>retro-logger</code></td><td>Sem equivalente nativo (métricas só no Claude Code)</td></tr>
+  </table>
+</section>
+
+<!-- IDES -->
+<section id="ides">
+  <h2>Suporte Multi-IDE</h2>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 480" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif">
+      <defs><marker id="arch-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <text x="360" y="28" text-anchor="middle" font-size="16" font-weight="500" fill="#2C2C2A">Arquitetura do framework</text>
+      <rect x="120" y="50" width="480" height="200" rx="20" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="360" y="78" text-anchor="middle" font-size="14" font-weight="500" fill="#3C3489">.sdd/ — core agnóstico de IDE</text>
+      <text x="360" y="96" text-anchor="middle" font-size="12" fill="#534AB7">Fonte de verdade do projeto (Guides + Sensors)</text>
+      <rect x="145" y="115" width="200" height="50" rx="8" fill="white" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="245" y="137" text-anchor="middle" font-size="13" font-weight="500" fill="#3C3489">CONSTITUTION.md</text>
+      <text x="245" y="153" text-anchor="middle" font-size="11" fill="#534AB7">Regras invioláveis</text>
+      <rect x="365" y="115" width="200" height="50" rx="8" fill="white" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="465" y="137" text-anchor="middle" font-size="13" font-weight="500" fill="#3C3489">memory/</text>
+      <text x="465" y="153" text-anchor="middle" font-size="11" fill="#534AB7">PROJECT + DOMAIN + DECISIONS</text>
+      <rect x="145" y="180" width="200" height="50" rx="8" fill="white" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="245" y="202" text-anchor="middle" font-size="13" font-weight="500" fill="#3C3489">templates/</text>
+      <text x="245" y="218" text-anchor="middle" font-size="11" fill="#534AB7">story, spec, adr, discovery...</text>
+      <rect x="365" y="180" width="200" height="50" rx="8" fill="white" stroke="#534AB7" stroke-width="0.5"/>
+      <text x="465" y="202" text-anchor="middle" font-size="13" font-weight="500" fill="#3C3489">PLAYBOOK.md</text>
+      <text x="465" y="218" text-anchor="middle" font-size="11" fill="#534AB7">Patterns, anti-patterns, segurança</text>
+      <line x1="180" y1="250" x2="180" y2="310" stroke="#888780" stroke-width="1.5" marker-end="url(#arch-a)"/>
+      <line x1="360" y1="250" x2="360" y2="310" stroke="#888780" stroke-width="1.5" marker-end="url(#arch-a)"/>
+      <line x1="540" y1="250" x2="540" y2="310" stroke="#888780" stroke-width="1.5" marker-end="url(#arch-a)"/>
+      <text x="180" y="290" font-size="9" fill="#888780" text-anchor="middle">lê e segue</text>
+      <text x="360" y="290" font-size="9" fill="#888780" text-anchor="middle">lê e segue</text>
+      <text x="540" y="290" font-size="9" fill="#888780" text-anchor="middle">lê e segue</text>
+      <rect x="30" y="315" width="210" height="100" rx="16" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+      <text x="135" y="340" text-anchor="middle" font-size="14" font-weight="500" fill="#085041">Cursor</text>
+      <rect x="45" y="355" width="180" height="40" rx="8" fill="white" stroke="#0F6E56" stroke-width="0.5"/>
+      <text x="135" y="372" text-anchor="middle" font-size="11" font-weight="500" fill="#085041">.cursor/commands/ + rules/</text>
+      <text x="135" y="387" text-anchor="middle" font-size="10" fill="#0F6E56">Aponta para .sdd/</text>
+      <rect x="255" y="315" width="210" height="100" rx="16" fill="#FAECE7" stroke="#993C1D" stroke-width="0.5"/>
+      <text x="360" y="340" text-anchor="middle" font-size="14" font-weight="500" fill="#712B13">Claude Code</text>
+      <rect x="270" y="355" width="180" height="40" rx="8" fill="white" stroke="#993C1D" stroke-width="0.5"/>
+      <text x="360" y="372" text-anchor="middle" font-size="11" font-weight="500" fill="#712B13">CLAUDE.md + .claude/commands/</text>
+      <text x="360" y="387" text-anchor="middle" font-size="10" fill="#993C1D">Aponta para .sdd/</text>
+      <rect x="480" y="315" width="210" height="100" rx="16" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="585" y="340" text-anchor="middle" font-size="14" font-weight="500" fill="#0C447C">GitHub Copilot</text>
+      <rect x="495" y="355" width="180" height="40" rx="8" fill="white" stroke="#185FA5" stroke-width="0.5"/>
+      <text x="585" y="372" text-anchor="middle" font-size="11" font-weight="500" fill="#0C447C">.github/ + instructions/</text>
+      <text x="585" y="387" text-anchor="middle" font-size="10" fill="#185FA5">Aponta para .sdd/</text>
+      <rect x="30" y="435" width="660" height="36" rx="8" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="0.5"/>
+      <text x="360" y="458" text-anchor="middle" font-size="11" fill="#5F5E5A">Agent = Model + Harness (Guides feedforward + Sensors feedback)</text>
+    </svg>
+    <div class="diagram-title">Arquitetura: core agnóstico com adaptadores por IDE</div>
+  </div>
+
+  <table>
+    <tr><th>IDE</th><th>Pasta</th><th>Arquivo global</th></tr>
+    <tr><td><strong>Cursor</strong></td><td><code>.cursor/commands/</code> + <code>.cursor/rules/</code></td><td><code>sdd-kit.mdc</code> (alwaysApply) + commands <code>/comando</code> (1.6+)</td></tr>
+    <tr><td><strong>GitHub Copilot</strong></td><td><code>.github/instructions/</code> + <code>.github/prompts/</code></td><td><code>copilot-instructions.md</code> + slash commands</td></tr>
+    <tr><td><strong>Claude Code</strong></td><td><code>.claude/commands/</code></td><td><code>CLAUDE.md</code> + hooks automáticos</td></tr>
+  </table>
+</section>
+
+<!-- QUICK START -->
+<section id="quickstart">
+  <h2>Quick Start</h2>
+
+  <h3>Projeto novo</h3>
+  <pre><code>git clone https://github.com/{org}/sdd-kit.git meu-projeto
+cd meu-projeto
+chmod +x sdd
+
+./sdd setup meu-projeto   # scaffolda estrutura + detecta stack
+
+# Produto &amp; Design:
+/greenfield  # entrevista estruturada → gera a Constituição do projeto
+/discover    # sessão de discovery: problema → hipótese → decisão
+
+# Engineer &amp; QA:
+/feature     # pipeline completo: captura → análise → spec → TDD → sync</code></pre>
+
+  <h3>Projeto existente</h3>
+  <pre><code>git clone https://github.com/{org}/sdd-kit.git /tmp/sdd-kit
+cp -r /tmp/sdd-kit/. /caminho/do/seu-projeto/
+
+cd /caminho/do/seu-projeto
+chmod +x sdd
+./sdd setup meu-projeto
+
+# Claude Code ou Copilot Chat:
+/brownfield   # detecta conflitos + gera blueprint (idempotente)</code></pre>
+
+  <h3>CLI</h3>
+  <pre><code>./sdd setup &lt;nome&gt;       # Inicializa projeto + instala git hooks
+./sdd hooks              # Instala (ou reinstala) os git hooks
+./sdd scan               # Detecta stack e gera .sdd/STACK.md
+./sdd new &lt;story-id&gt;     # Cria story em specs/
+./sdd discover           # Lista todos os discoveries e seus status
+./sdd status             # Visão geral: discoveries + stories + ADRs
+./sdd help               # Ajuda</code></pre>
+</section>
+
+<!-- REFERÊNCIAS -->
+<section id="referencias">
+  <h2>Referências e Inspirações</h2>
+  <table>
+    <tr><th>Referência</th><th>Contribuição</th></tr>
+    <tr><td><strong>Harness Engineering — Martin Fowler</strong></td><td>Agent = Model + Harness, Guides (feedforward) e Sensors (feedback)</td></tr>
+    <tr><td><strong>BMAD Method</strong></td><td>Estrutura de papéis, ciclos de discovery e especificação colaborativa</td></tr>
+    <tr><td><strong>github/spec-kit</strong></td><td>Estrutura de specs e BDD em projetos assistidos por IA</td></tr>
+    <tr><td><strong>spec-driven-ai-coding</strong></td><td>Prática de spec-driven development com agentes</td></tr>
+    <tr><td><strong>CursorRIPER</strong></td><td>Padrões de regras e memória persistente para IDEs com IA</td></tr>
+    <tr><td><strong>Claude Skills &amp; Hooks</strong></td><td>Comandos slash e sensores computacionais via hooks</td></tr>
+    <tr><td><strong>dti digital — Refactor AI / AI Readiness</strong></td><td>Práticas de refactoring seguro em bases assistidas por IA</td></tr>
+  </table>
+</section>
+
+<!-- FOOTER -->
+<section style="text-align: center; padding: 32px; background: var(--primary-dark); color: var(--on-primary); max-width: none;">
+  <p style="color: rgba(255,255,255,0.9); margin: 0; font-size: 0.9rem;">Craft.ai — MIT License — dti digital</p>
+</section>
+
+</main>
+
+</body>
+</html>
