@@ -72,3 +72,17 @@ ehthumbs.db
 #   docs/adr/               → decisões arquiteturais
 #   sdd                     → CLI do framework
 # ──────────────────────────────────────────────────────────────────────────
+
+# ── Craft.ai — .sdd/ espúrio fora da raiz ───────────────────────────────────
+# Os hooks (retro-logger.sh, context-bootstrap.sh, session-tracker.sh) usam
+# paths relativos ao cwd (ex.: ".sdd/metrics/sessions", ".sdd/.session-id")
+# em vez de $CLAUDE_PROJECT_DIR. Quando um hook roda com cwd fora da raiz do
+# repo (ex.: dentro de um subagente), isso cria pastas .sdd/ espúrias em
+# qualquer subpasta, poluindo git status. As regras específicas acima
+# (.sdd/metrics/, .sdd/.session-id, etc.) são âncoras de raiz e não cobrem
+# esse caso. Mesmo padrão já validado no repo mrv_comercial_inteligente:
+# ignora qualquer .sdd/ aninhado, mas desfaz o ignore só para a pasta .sdd/
+# da RAIZ, permitindo que os arquivos ali continuem rastreáveis conforme as
+# regras acima.
+**/.sdd/
+!/.sdd/
