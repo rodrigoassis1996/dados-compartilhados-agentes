@@ -14,7 +14,7 @@ Você está em `specs/`. Todo planejamento vive aqui.
 specs/{story-id}/
 ├── story.md          # Persona, ação, benefício (obrigatório)
 ├── spec.bdd.md       # Cenários BDD (obrigatório)
-├── analysis.md       # Análise estratégica (/analyze)
+├── analysis.md       # Análise estratégica (fase de análise do /spec)
 ├── blueprint.mermaid # Fluxo (se > 2 passos)
 └── tasks.md          # Breakdown de tasks
 ```

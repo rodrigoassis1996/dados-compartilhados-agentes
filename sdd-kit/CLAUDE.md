@@ -7,7 +7,7 @@ O Craft.ai opera com **dois papéis distintos**, cada um com responsabilidades e
 - **Produto & Design** — define o *o quê*: histórias, critérios de aceite, cenários BDD. BDD é uma **prática de especificação colaborativa** — os cenários emergem da conversa entre produto, design e QA (Three Amigos), não da cabeça do engenheiro.
 - **Engineer & QA** — garante o *como*, a qualidade e a **segurança**: traduz a spec BDD aprovada em testes, implementa, revisa e sincroniza. A spec é o contrato de entrada. Segurança não é uma fase separada — é uma dimensão de cada cenário implementado.
 
-O harness combina **Guides** (feedforward: spec, arquitetura, patterns) e **Sensors** (feedback: testes, review, sync) para regular qualidade sem supervisão constante.
+O harness combina **Guides** (feedforward: spec, arquitetura, patterns) e **Sensors** (feedback: testes, review, sync automático do `/implement`) para regular qualidade sem supervisão constante.
 
 ## Primeira Ação
 
@@ -20,8 +20,8 @@ O harness combina **Guides** (feedforward: spec, arquitetura, patterns) e **Sens
 7. `.sdd/memory/DECISIONS.md` — decisões existentes
 
 > Se `.sdd/STACK.md` não existir: peça ao usuário para rodar `./sdd scan`.
-> Se `.sdd/PROJECT-CONSTITUTION.md` não existir: sugira rodar `/init` (projeto novo) ou `/onboard` (projeto existente).
-> Se `.sdd/memory/DOMAIN.md` estiver vazio: sugira rodar `/init` ou `/onboard`.
+> Se `.sdd/PROJECT-CONSTITUTION.md` não existir: sugira rodar `/init` (projeto novo) ou `/brownfield` (projeto existente).
+> Se `.sdd/memory/DOMAIN.md` estiver vazio: sugira rodar `/init` ou `/brownfield`.
 
 ## Comandos
 
@@ -69,8 +69,8 @@ Hooks do Claude Code que regulam o comportamento automaticamente — sem interve
 |--------|------|-----------|
 | `UserPromptSubmit` | `session-tracker` | Abre/continua sessão (timeout 30 min), registra epoch de início do turno |
 | `UserPromptSubmit` | `context-bootstrap` | Injeta contexto `.sdd/memory/` antes de qualquer comando SDD; reinjeta o modo `/concise` enquanto ativo |
-| `UserPromptSubmit` | `process-guard` | Bloqueia `/review` se `/sync` estiver pendente |
-| `UserPromptSubmit` | `model-advisor` | Recomenda modelo ideal: Opus 4.7 para decisão, Sonnet 4.6 para execução |
+| `UserPromptSubmit` | `process-guard` | Bloqueia `/review` se o sync automático do `/implement` ainda estiver pendente |
+| `UserPromptSubmit` | `model-advisor` | Recomenda modelo ideal: `claude-opus-5-5` para decisão, `claude-sonnet-5-5` para execução |
 | `PreToolUse:Bash` | `concise-bash` | Sugere forma enxuta de comandos verbosos (economia de tokens na entrada); modo `rewrite` opcional via `rtk` |
 | `Stop` | `session-healthcheck` | Auditoria silenciosa pós-resposta: sync, specs, ADRs, fundação, discovery, security, dead code |
 | `Stop` | `retro-logger` | Persiste duração do turno + sessão total, decisões (ADRs, specs, discoveries) e erros em `.sdd/metrics/sessions/` |

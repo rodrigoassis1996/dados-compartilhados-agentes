@@ -1,3 +1,8 @@
+---
+description: >
+  Sessão de discovery de Produto & Design: problema, hipótese e decisão (Construir, Diferir ou Descartar). Use antes do /spec, quando ainda não se sabe o que construir, ou quando disserem "discovery" ou "validar a ideia".
+---
+
 ## /discover
 
 Sessão de discovery com Produto & Design — entende o problema antes de definir a solução.

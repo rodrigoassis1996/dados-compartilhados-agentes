@@ -1,3 +1,8 @@
+---
+description: >
+  Ativa o modo de comunicação enxuta (lite, full, ultra, off) sem cortar código, BDD, comandos nem achados de segurança. Use quando pedirem respostas mais curtas, "modo conciso" ou economia de tokens.
+---
+
 ## /concise
 
 Ativa **modo de comunicação enxuta** — comprime a prosa do agente para economizar tokens, sem amputar conteúdo técnico. Inspirado no [Caveman](https://github.com/JuliusBrussee/caveman) (*"why use many token when few token do trick"*), adaptado às regras de qualidade do Craft.ai.

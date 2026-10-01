@@ -1,3 +1,8 @@
+---
+description: >
+  TDD cenário a cenário a partir da spec BDD aprovada, com sync automático ao final (sensor). Use quando a spec estiver aprovada e faltar código, ou quando disserem "implementar a story" ou "rodar o TDD".
+---
+
 ## /implement
 
 TDD a partir da spec BDD + sync automático ao final (sensor).
@@ -65,5 +70,6 @@ Se `specs/{story-id}/spec.bdd.md` não existe (story já refinada externamente):
 2. Aplique TDD normalmente baseado nos ACs da story
 3. Ao final, o sensor **gera** a `spec.bdd.md` a partir do código implementado (modo Código → Spec)
 4. Apresente a spec gerada para aprovação
+5. Se `.sdd/.pending-sync` existir, **remova o arquivo agora** — o sync que ele aguardava acabou de rodar (passo 3). É este passo que libera o `/review`, já que não existe mais um comando `/sync` manual para o usuário digitar.
 
 > Neste fluxo, o sensor cria a spec retroativamente — garantindo que a documentação existe para futuras iterações.

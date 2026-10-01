@@ -23,7 +23,7 @@ Leia (silenciosamente, só comente se ausente):
 
 ## Checklist (rode em ordem, agregue um único relatório no final)
 
-### 1. `/sync` pendente
+### 1. Sync pendente
 
 - `.sdd/.pending-sync` existe? → reporte como ⛔ **bloqueio**: identifica que `/review` está bloqueado, e diga a `{story-id}` (conteúdo do arquivo).
 
@@ -47,7 +47,7 @@ Reporte ⚠️ se algum destes faltar:
 - `.sdd/memory/PROJECT.md`
 - `.sdd/memory/DOMAIN.md`
 
-Sugira `/init` (projeto novo) ou `/onboard` (projeto existente).
+Sugira `/init` (projeto novo) ou `/brownfield` (projeto existente).
 
 ### 5. Discoveries sem decisão
 

@@ -34,4 +34,4 @@ Salve em `tests/fixtures/` com `_meta`:
 
 ## Pós-implementação
 
-Sugira: "Rode `/sync` para manter spec e código alinhados."
+Sugira: "Rode `/implement` para o sensor de sync manter spec e código alinhados."

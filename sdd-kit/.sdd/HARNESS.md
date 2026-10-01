@@ -43,7 +43,7 @@ Mecanismos que observam **após** a ação para detectar desvios e permitir auto
 | Testes de arquitetura | Computacional | Architecture Fitness | CI |
 | Fitness Functions | Computacional | Architecture Fitness | Pre-commit + CI |
 | `/review` | Inferencial | Maintainability | Pós-implementação |
-| `/sync` | Inferencial | Behaviour | Pós-refactor / pós-merge |
+| Sensor sync (fim do `/implement`) | Inferencial | Behaviour | Pós-implementação / pós-refactor |
 | Revisão humana (PR) | Inferencial | Todos | Pull Request |
 
 ---
@@ -56,7 +56,7 @@ Mecanismos que observam **após** a ação para detectar desvios e permitir auto
 │  "O sistema faz o que foi especificado?"        │
 │                                                 │
 │  Guides: spec.bdd.md, story.md, DOMAIN.md      │
-│  Sensors: TDD tests, fixtures, /sync, E2E       │
+│  Sensors: TDD tests, fixtures, sync, E2E        │
 └─────────────────────────────────────────────────┘
 ┌─────────────────────────────────────────────────┐
 │            MAINTAINABILITY HARNESS              │
@@ -83,7 +83,7 @@ Pré-commit → linter, type check, testes unitários afetados
 Commit     → /review local pelo agente (diff analysis)
 PR         → revisão humana, suite completa, Fitness Functions
 CI/CD      → mutation testing, testes E2E, testes de arquitetura
-Contínuo   → /sync periódico, monitoramento de cobertura, drift detection
+Contínuo   → sync periódico (rodar /implement), monitoramento de cobertura, drift detection
 ```
 
 ---

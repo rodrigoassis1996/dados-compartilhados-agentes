@@ -1,3 +1,8 @@
+---
+description: >
+  Captura, análise estratégica e planejamento até a spec BDD aprovada, sem implementar. Use depois da decisão "Construir" no discovery, ou quando disserem "especificar a feature", "escrever a spec" ou "criar os cenários BDD".
+---
+
 ## /spec
 
 Captura → análise estratégica (automática) → planejamento (`/plan` automático). Para na spec BDD aprovada — **não implementa**.

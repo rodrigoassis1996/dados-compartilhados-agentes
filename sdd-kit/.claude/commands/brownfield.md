@@ -1,3 +1,8 @@
+---
+description: >
+  Onboarding em projeto com código existente: gera blueprint, inventário de domínio e ADR-000, de forma idempotente. Use na primeira sessão em um repo que já tem código, ou quando disserem "onboarding do projeto", "mapear o código existente" ou "brownfield".
+---
+
 ## /brownfield
 
 Analise um projeto existente e gere ou complete os artefatos do Craft.ai, **respeitando o que já existe** e **focando no papel de quem está rodando**.

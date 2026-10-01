@@ -6,7 +6,7 @@ applyTo: ".sdd/PROJECT-CONSTITUTION.md,.sdd/memory/PROJECT.md,.sdd/memory/DOMAIN
 
 Você está editando arquivos de fundação de um projeto novo. Conduza a entrevista estruturada para gerar a Constituição antes de qualquer código.
 
-> Para projetos com código existente: use o processo de onboarding (`docs/ONBOARDING-PROMPT.md`).
+> Para projetos com código existente: use o prompt `/brownfield` (`.github/prompts/brownfield.prompt.md`).
 > Para Claude Code: use o slash command `/init`.
 
 ---

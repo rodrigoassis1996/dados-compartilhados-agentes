@@ -1,3 +1,8 @@
+---
+description: >
+  Gera protótipo HTML navegável a partir da spec BDD aprovada, só quando o fluxo tem UI. Use entre /spec e /implement, para validar com o cliente, ou quando disserem "protótipo" ou "mockup navegável".
+---
+
 ## /prototype
 
 Gera um **protótipo HTML estático navegável** a partir de uma spec aprovada — para validação visual com o cliente **antes** de o engineer começar o TDD. Vive entre `/spec` e `/implement` como fase **opcional e condicional**.

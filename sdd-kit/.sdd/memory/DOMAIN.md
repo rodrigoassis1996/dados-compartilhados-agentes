@@ -1,6 +1,6 @@
 # Domínio do Projeto
 
-> Gerado por `/onboard`. Assistentes de IA: consulte para entender o domínio.
+> Gerado por `/brownfield`. Assistentes de IA: consulte para entender o domínio.
 
 ## Entidades
 

@@ -51,7 +51,7 @@ O Craft.ai é um harness para agentes de codificação. A fórmula é:
 Todo artefato é classificado em uma de duas categorias:
 
 - **Guide (feedforward)** — lido antes da ação; aumenta a probabilidade do agente acertar na primeira tentativa. Exemplos: `CONSTITUTION.md`, `spec.bdd.md`, `PLAYBOOK.md`, `blueprint.mermaid`.
-- **Sensor (feedback)** — observa após a ação; detecta desvios e permite autocorreção. Exemplos: testes (TDD), `/review`, `/sync`, linters, type checkers.
+- **Sensor (feedback)** — observa após a ação; detecta desvios e permite autocorreção. Exemplos: testes (TDD), `/review`, sync do `/implement`, linters, type checkers.
 
 Sem guides, o agente não tem contexto para agir bem. Sem sensors, erros se repetem indefinidamente.
 

@@ -277,6 +277,10 @@ docs/
 ├── hooks/                     # Claude Code hooks (bootstrap, process-guard, healthcheck)
 └── settings.json              # Config de hooks compartilhada (não commitar settings.local.json)
 
+> `context-bootstrap.sh` e `retro-logger.sh` são espelho idêntico da versão canônica do `hooks-sessao-kit` (decisão de 01/10/2026: ancoragem em `CLAUDE_PROJECT_DIR`, gate de comando SDD, sem `.pending-sync`). Corrija na fonte, em `hooks-sessao-kit/.claude/hooks/`, e copie para cá; o teste `tests/hooks-sessao-kit/espelho-canonico.Tests.ps1` acusa divergência.
+>
+> `session-tracker.sh`, `process-guard.sh` e `session-healthcheck.sh` (01/10/2026): versão única, idêntica à da raiz do ecossistema, ancorada em `CLAUDE_PROJECT_DIR` (depois `git rev-parse --show-toplevel`, depois `PWD`), sem criar `.sdd/` em subpasta, sem comandos absorvidos e sem bloquear o `/review` por `.sdd/.pending-sync` (marcador legado só gera aviso). Teste: `tests/sdd-kit/hooks-ancorados.Tests.ps1`.
+
 .gitignore                     # .env, .claude/settings.local.json, .sdd/.pending-sync
 src/                           # Código
 tests/fixtures/                # Dados de teste (JSON com _meta rastreando spec)
@@ -393,7 +397,7 @@ Evento              Hook                    O que faz
 ──────────────────────────────────────────────────────────────────────────
 UserPromptSubmit    session-tracker         Registra início de sessão e turno
 UserPromptSubmit    context-bootstrap       Injeta contexto do projeto (.sdd/memory/)
-UserPromptSubmit    process-guard           Bloqueia /review se /sync pendente
+UserPromptSubmit    process-guard           Injeta contexto do /implement sem spec; avisa (não bloqueia) sobre marcador legado no /review
 UserPromptSubmit    model-advisor           Recomenda modelo ideal por comando
 PreToolUse:Bash     concise-bash            Sugere forma enxuta de comandos verbosos
 Stop                session-healthcheck     Auditoria silenciosa pós-resposta
@@ -409,16 +413,16 @@ Injeta contexto do projeto antes de Claude processar qualquer comando SDD — el
 | Situação | Comportamento |
 |---|---|
 | `/implement` com spec BDD existente | Passa silenciosamente |
-| `/implement` sem spec (fluxo Jira/Azure) | Avisa + cria marcador `.sdd/.pending-sync` |
-| `/review` com sync pendente | **Bloqueia** com mensagem explicativa |
-| `/sync` executado | Remove o marcador e desbloqueia |
+| `/implement` sem spec (fluxo Jira/Azure) | Injeta o contexto do fluxo (o sensor sync gera a spec ao final); não cria marcador |
+| `/review` com marcador legado `.sdd/.pending-sync` | **Não bloqueia**: avisa e diz como apagar o marcador |
+| `/implement` conclui o sync automático (sensor) | Remove o marcador legado, se existir |
 
 ### `model-advisor` — Economia de tokens por tarefa
 
 | Comandos | Modelo recomendado |
 |---|---|
-| `/discover` `/init` `/onboard` `/analyze` `/plan` `/spec` | Opus 4.7 + extended thinking |
-| `/implement` `/review` `/sync` | Sonnet 4.6 |
+| `/init` `/brownfield` `/discover` `/plan` `/spec` | `claude-opus-5-5` + extended thinking |
+| `/implement` `/prototype` `/review` | `claude-sonnet-5-5` |
 
 ### `concise-bash` — Economia de tokens nas ferramentas
 
@@ -445,7 +449,7 @@ Roda no evento `Stop`. Silencioso quando tudo está bem. Alerta quando:
 
 | Check | Alerta quando |
 |---|---|
-| Sync pendente | `.sdd/.pending-sync` existe |
+| Marcador legado | `.sdd/.pending-sync` existe (aviso, não bloqueia) |
 | Discoveries sem decisão | `.discovery/*/decision.md` ausente ou incompleto |
 | Stories sem spec | `specs/*/story.md` sem `spec.bdd.md` correspondente |
 | ADRs em Proposed | Decisão não finalizada |
@@ -475,7 +479,7 @@ O VS Code Copilot não expõe eventos `UserPromptSubmit`/`Stop`, então os hooks
 | Hook Claude Code | Equivalente Copilot |
 |-----------------|---------------------|
 | `context-bootstrap` | Bloco "Pré-condições" em cada prompt (lê `.sdd/memory/*` explicitamente) |
-| `process-guard` | Bloco "Process guard" em `/review` e `/sync` (verifica `.sdd/.pending-sync`) |
+| `process-guard` | Bloco "Process guard" em `/review` (verifica `.sdd/.pending-sync`) |
 | `model-advisor` | Frontmatter `model:` em cada prompt (Opus para decisão, Sonnet para execução) |
 | `session-healthcheck` | Comando manual [`/healthcheck`](.github/prompts/healthcheck.prompt.md) |
 | `session-tracker` / `retro-logger` | Sem equivalente nativo no Copilot |
@@ -484,7 +488,7 @@ O VS Code Copilot não expõe eventos `UserPromptSubmit`/`Stop`, então os hooks
 
 ## Projeto com framework existente
 
-Ao adotar o Craft.ai em um projeto que já tem regras de IA, BDD ou ADRs próprios, o `/onboard` detecta automaticamente os conflitos e propõe equivalência antes de qualquer merge:
+Ao adotar o Craft.ai em um projeto que já tem regras de IA, BDD ou ADRs próprios, o `/brownfield` detecta automaticamente os conflitos e propõe equivalência antes de qualquer merge:
 
 | O que pode existir | Equivalência no Craft.ai | Ação |
 |-------------------|------------------------|------|

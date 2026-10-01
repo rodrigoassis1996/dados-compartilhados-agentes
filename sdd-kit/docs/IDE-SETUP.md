@@ -75,7 +75,7 @@ alwaysApply: true | false
 
 ```
 sdd-kit.mdc          — contexto base: quem o agente é, o que ler, ciclo TDD, princípios
-lightweight-mode.mdc — modo leve: quando ir direto, quando escalar, sugerir /sync
+lightweight-mode.mdc — modo leve: quando ir direto, quando escalar, sugerir /implement
 spec-files.mdc       — onde salvar specs, estrutura de pastas, templates
 adr-files.mdc        — nomenclatura, template, quando criar, atualizar DECISIONS.md
 ```
@@ -104,17 +104,16 @@ O Copilot carrega `copilot-instructions.md` como instrução global e arquivos `
 
 ### Onboarding no Copilot
 
-O Copilot **não tem slash commands**. O equivalente ao `/onboard` do Claude Code é manual:
+O equivalente ao `/brownfield` do Claude Code no Copilot é o prompt `.github/prompts/brownfield.prompt.md`:
 
-1. Abra `docs/ONBOARDING-PROMPT.md`
-2. Selecione todo o conteúdo (Ctrl+A)
-3. Cole no Copilot Chat
+1. Abra o Copilot Chat
+2. Digite `/brownfield` (prompt files do Copilot) ou anexe `.github/prompts/brownfield.prompt.md` ao chat
 
-O arquivo contém os passos completos (stack → PROJECT.md → blueprint → ADR-000 → DOMAIN.md) com instruções para o Copilot executar em sequência.
+O prompt contém os passos completos (stack → PROJECT.md → blueprint → ADR-000 → DOMAIN.md) com instruções para o Copilot executar em sequência. Os demais comandos do kit têm o prompt equivalente na mesma pasta (`init` é o `greenfield.prompt.md`).
 
 Alternativamente, o Copilot ativa `onboarding.instructions.md` automaticamente quando você edita arquivos em `.sdd/memory/` — mas sem a condução interativa dos gates.
 
-### Análise de features (/analyze equivalente)
+### Análise de features (fase de análise do /spec)
 
 No Copilot Chat, descreva:
 
@@ -124,7 +123,7 @@ Antes de implementar, analise o código relevante para esta feature:
 Identifique: módulos afetados, padrões em uso, riscos e edge cases.
 ```
 
-### Sync (/sync equivalente)
+### Sync spec ↔ código (sensor do /implement)
 
 No Copilot Chat:
 
@@ -152,7 +151,7 @@ O Copilot usa `applyTo` (um padrão de glob). O Cursor usa `globs` com a mesma s
 ```
 copilot-instructions.md          — contexto base, dois modos, princípios, regras
 spec-files.instructions.md       — estrutura de specs, templates, regras de localização
-implementation.instructions.md   — TDD, anti-patterns, fixtures, sugerir /sync
+implementation.instructions.md   — TDD, anti-patterns, fixtures, sugerir /implement
 adr-files.instructions.md        — nomenclatura, template, quando criar
 ```
 
@@ -171,13 +170,16 @@ O Claude Code usa dois mecanismos:
 
 | Comando | Arquivo | O que faz |
 |---------|---------|-----------|
-| `/onboard` | `onboard.md` | Analisa projeto existente |
-| `/analyze` | `analyze.md` | Análise estratégica antes de implementar |
+| `/init` | `init.md` | Entrevista o projeto novo (greenfield) → Constituição + memórias |
+| `/brownfield` | `brownfield.md` | Analisa projeto existente → blueprint, domínio, ADR-000 |
+| `/discover` | `discover.md` | Sessão de discovery: problema, hipótese, decisão |
 | `/spec` | `spec.md` | Captura → análise → planejamento (`/plan` auto). Para na spec BDD |
 | `/plan` | `plan.md` | Planeja sem implementar (primitivo auto-invocado pelo `/spec`) |
-| `/implement` | `implement.md` | TDD a partir da spec |
-| `/review` | `review.md` | Valida código vs spec |
-| `/sync` | `sync.md` | Sincroniza spec ↔ código |
+| `/prototype` | `prototype.md` | Protótipo HTML navegável a partir da spec BDD (se tem UI) |
+| `/implement` | `implement.md` | TDD a partir da spec + sync automático (sensor) |
+| `/review` | `review.md` | Valida código vs spec + OWASP |
+| `/concise` | `concise.md` | Modo de comunicação enxuta |
+| `/compress-memory` | `compress-memory.md` | Compacta `.sdd/memory/*.md` |
 
 ---
 
@@ -210,7 +212,7 @@ git clone https://github.com/{org}/sdd-kit.git meu-projeto
 # Edite .sdd/memory/PROJECT.md
 
 # 5. Para projetos existentes: rode o onboarding
-# Claude Code: /onboard
+# Claude Code: /brownfield
 ```
 
 ---

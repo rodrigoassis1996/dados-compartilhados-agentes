@@ -6,14 +6,29 @@ SDD_DIR="$SCRIPT_DIR/.sdd"
 SPECS_DIR="$SCRIPT_DIR/specs"
 DOCS_DIR="$SCRIPT_DIR/docs"
 
+# Converte um caminho MSYS/Git-Bash ("/c/...") para o formato nativo ("C:/...") antes de
+# passá-lo a ferramentas externas. O Python nativo do Windows não entende "/c/..." em
+# open(); em Linux/Mac não há cygpath e o caminho passa intacto.
+#
+# RESTAURADO em 2026-07-31. O helper existia numa cópia do kit no com_proposta e havia
+# sido perdido no canônico. Sem ele, `./sdd status`, `./sdd setup` e `./sdd scan` quebram
+# no Windows — verificado com Python 3.11.9 win32 sob Git-Bash:
+#   FileNotFoundError: [Errno 2] No such file or directory: '/c/Users/.../.sdd/config.json'
+# e `./sdd status` sai com exit 1 imprimindo só o cabeçalho.
+to_native() {
+    if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi
+}
+
 R='\033[0;31m' G='\033[0;32m' B='\033[0;34m' Y='\033[1;33m' C='\033[0;36m' N='\033[0m' BD='\033[1m'
 
 cmd_hooks() {
-    local git_dir="$SCRIPT_DIR/.git"
+    # Origem e destino perguntados ao git, não montados à mão. `$SCRIPT_DIR/.git` como DIRETÓRIO
+    # (o que estava aqui antes) reprova em worktree, onde `.git` é ARQUIVO apontando para o
+    # diretório comum — e worktree é exatamente onde mais se instala hook. Achado em 2026-08-10.
     local hooks_src="$SDD_DIR/hooks"
-    local hooks_dst="$git_dir/hooks"
+    local hooks_dst
 
-    if [ ! -d "$git_dir" ]; then
+    if ! git -C "$SCRIPT_DIR" rev-parse --git-dir >/dev/null 2>&1; then
         echo -e "\n  ${Y}Repositório git não encontrado.${N} Execute ${BD}git init${N} primeiro.\n"
         return 1
     fi
@@ -22,6 +37,16 @@ cmd_hooks() {
         echo -e "\n  ${R}Diretório .sdd/hooks não encontrado.${N}\n"
         return 1
     fi
+
+    # `core.hooksPath` ganha de tudo quando configurado: é o diretório que o git de fato executa,
+    # e instalar em qualquer outro lugar produz hook que nunca roda. Sem ele, `--git-common-dir`
+    # devolve o `.git` COMPARTILHADO (o do repo principal), não o privado da worktree — instalar
+    # uma vez passa a valer para todos os checkouts em vez de só para o atual.
+    hooks_dst="$(git -C "$SCRIPT_DIR" config --get core.hooksPath 2>/dev/null || true)"
+    if [ -z "$hooks_dst" ]; then
+        hooks_dst="$(cd "$SCRIPT_DIR" && cd "$(git rev-parse --git-common-dir)" && pwd)/hooks"
+    fi
+    mkdir -p "$hooks_dst"
 
     local installed=0
     for hook_file in "$hooks_src"/*; do
@@ -75,11 +100,23 @@ cmd_setup() {
     fi
 
     if command -v python3 &>/dev/null; then
+        local config_native; config_native="$(to_native "$SDD_DIR/config.json")"
+        # Tolerante a config.json ausente: numa instalação nova o arquivo não
+        # existe (o instalador não copia, é repo-específico) e o json.load seco
+        # derrubava o `setup` inteiro com FileNotFoundError.
         python3 -c "
-import json
-with open('$SDD_DIR/config.json') as f: c = json.load(f)
-c['project']['name'] = '$name'
-with open('$SDD_DIR/config.json', 'w') as f: json.dump(c, f, indent=2, ensure_ascii=False)
+import json, os
+p = '$config_native'
+c = {}
+if os.path.exists(p):
+    try:
+        with open(p, encoding='utf-8') as f: c = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        c = {}
+c.setdefault('project', {})['name'] = '$name'
+os.makedirs(os.path.dirname(p), exist_ok=True)
+with open(p, 'w', encoding='utf-8') as f:
+    json.dump(c, f, indent=2, ensure_ascii=False); f.write('\n')
 "
     fi
 
@@ -104,6 +141,16 @@ with open('$SDD_DIR/config.json', 'w') as f: json.dump(c, f, indent=2, ensure_as
         fi
     done
 
+    # .NET: o marcador (.sln/.csproj) quase nunca está na raiz — fica em
+    # `src/Backend/App.sln` e afins. Sem esta checagem, repo .NET puro não
+    # disparava o auto-scan do setup.
+    if [ "$has_source" = false ]; then
+        if find "$SCRIPT_DIR" -maxdepth 4 \( -name '*.sln' -o -name '*.csproj' \) \
+             -not -path '*/bin/*' -not -path '*/obj/*' -print -quit 2>/dev/null | grep -q .; then
+            has_source=true
+        fi
+    fi
+
     if [ "$has_source" = true ]; then
         echo -e "  Fonte de código detectada — executando scan...\n"
         cmd_scan
@@ -116,7 +163,7 @@ with open('$SDD_DIR/config.json', 'w') as f: json.dump(c, f, indent=2, ensure_as
         echo -e "     ${B}•${N} .sdd/memory/DOMAIN.md         — entidades e fronteiras"
         echo -e "     ${B}•${N} docs/adr/ADR-000-foundation.md\n"
         echo -e "  ${G}2.${N} Execute ${BD}./sdd new STORY-001${N} para criar sua primeira story"
-        echo -e "  ${G}3.${N} No seu assistente de IA, execute ${BD}/feature${N}\n"
+        echo -e "  ${G}3.${N} No seu assistente de IA, execute ${BD}/spec${N} e depois ${BD}/implement${N}\n"
         echo -e "  ${Y}Dica:${N} Claude Code → /init | Cursor → abra PROJECT-CONSTITUTION.md | Copilot → cole .github/instructions/init.instructions.md no chat\n"
     fi
 }
@@ -130,7 +177,7 @@ cmd_scan() {
     echo -e "${BD}Scanning...${N}\n"
 
     local result
-    result=$(python3 "$SDD_DIR/scripts/scan.py" "$SCRIPT_DIR" 2>/dev/null)
+    result=$(python3 "$(to_native "$SDD_DIR/scripts/scan.py")" "$(to_native "$SCRIPT_DIR")" 2>/dev/null)
 
     if [ $? -ne 0 ]; then
         echo -e "${R}Erro no scan${N}"
@@ -160,7 +207,17 @@ cmd_scan() {
     echo -e "  Monorepo:        ${C}$mono${N}"
     echo -e ""
     echo -e "  ${G}✓${N} ${BD}.sdd/STACK.md${N} gerado com convenções da stack"
-    echo -e "  ${G}✓${N} ${BD}.sdd/config.json${N} atualizado"
+
+    # O status vem do scan.py. Antes esta linha era um sucesso fixo, e numa
+    # instalação nova (sem config.json, que o instalador não copia de propósito)
+    # anunciava um arquivo que nunca foi escrito.
+    local cfg
+    cfg=$(echo "$result" | python3 -c "import sys,json; print(json.load(sys.stdin).get('config_status') or 'desconhecido')")
+    case "$cfg" in
+        criado)      echo -e "  ${G}✓${N} ${BD}.sdd/config.json${N} criado" ;;
+        atualizado)  echo -e "  ${G}✓${N} ${BD}.sdd/config.json${N} atualizado" ;;
+        *)           echo -e "  ${R}✗${N} ${BD}.sdd/config.json${N} não foi gravado" ;;
+    esac
     echo -e ""
     echo -e "  Revise ${BD}.sdd/STACK.md${N} e ajuste o que precisar."
 
@@ -176,7 +233,7 @@ cmd_scan() {
     if [ "$has_src" = true ]; then
         echo -e ""
         echo -e "  ${Y}Código fonte detectado.${N} Para completar o setup:"
-        echo -e "  ${B}•${N} Projeto existente adotando Craft.ai: ${BD}/onboard${N}"
+        echo -e "  ${B}•${N} Projeto existente adotando Craft.ai: ${BD}/brownfield${N}"
         echo -e "    Gera: blueprint da arquitetura, inventário de domínio e ADR-000."
         echo -e "  ${B}•${N} Projeto novo com scaffold inicial: ${BD}/init${N}"
         echo -e "    Conduz entrevista e gera a Constituição do projeto.\n"
@@ -277,7 +334,8 @@ cmd_status() {
 
     if command -v python3 &>/dev/null && [ -f "$SDD_DIR/config.json" ]; then
         local name
-        name=$(python3 -c "import json; print(json.load(open('$SDD_DIR/config.json'))['project'].get('name',''))" 2>/dev/null)
+        local config_native; config_native="$(to_native "$SDD_DIR/config.json")"
+        name=$(python3 -c "import json; print(json.load(open('$config_native'))['project'].get('name',''))" 2>/dev/null)
         [ -n "$name" ] && echo -e "  Projeto: ${BD}$name${N}"
     fi
 
@@ -312,7 +370,10 @@ cmd_status() {
             [ -d "$d" ] || continue
             local sid=$(basename "$d")
             local spec="—" bp="—"
-            [ -s "$d/spec.bdd.md" ] && grep -q "Scenario" "$d/spec.bdd.md" 2>/dev/null && spec="${G}✓${N}"
+            # aceita Gherkin em ingles e em portugues: os times da MRV escrevem
+            # "Cenário:", e antes o detector so olhava "Scenario" — spec existente
+            # aparecia como ausente no ./sdd status.
+            [ -s "$d/spec.bdd.md" ] && grep -qE "Scenario|Cenário|Cenario" "$d/spec.bdd.md" 2>/dev/null && spec="${G}✓${N}"
             [ -f "$d/blueprint.mermaid" ] && bp="${G}✓${N}"
             echo -e "    $sid  spec:$spec  blueprint:$bp"
         done
@@ -337,16 +398,17 @@ cmd_help() {
     echo -e "  ${C}pre-commit${N}   Valida nomenclatura de branch + avisa spec ausente\n"
     echo -e "  ${BD}No Claude Code — Produto & Design:${N}"
     echo -e "  ${G}/init${N}      Entrevista → Constituição + memórias (projeto novo)"
-    echo -e "  ${G}/onboard${N}   Analisa código existente → blueprint + domínio + ADR-000"
+    echo -e "  ${G}/brownfield${N} Analisa código existente → blueprint + domínio + ADR-000"
     echo -e "  ${G}/discover${N}  Sessão de discovery → problema, hipótese, decisão"
-    echo -e "  ${G}/spec${N}      Sessão BDD a partir de um discovery decidido"
-    echo -e "  ${G}/plan${N}      Planejamento completo sem implementar\n"
+    echo -e "  ${G}/spec${N}      Captura → análise → plano, até a spec BDD aprovada"
+    echo -e "  ${G}/plan${N}      Planejamento completo sem implementar"
+    echo -e "  ${G}/prototype${N} Protótipo HTML navegável a partir da spec BDD (se tem UI)\n"
     echo -e "  ${BD}No Claude Code — Engineer & QA:${N}"
-    echo -e "  ${G}/implement${N} TDD a partir da spec aprovada"
+    echo -e "  ${G}/implement${N} TDD a partir da spec aprovada + sync automático (sensor)"
     echo -e "  ${G}/review${N}    Valida código vs spec + OWASP"
-    echo -e "  ${G}/sync${N}      Sincroniza spec ↔ código"
-    echo -e "  ${G}/analyze${N}   Análise estratégico antes de implementar"
-    echo -e "  ${G}/feature${N}   Pipeline completo: story → spec → TDD\n"
+    echo -e "\n  ${BD}Utilitários:${N}"
+    echo -e "  ${G}/concise${N}          Modo de comunicação enxuta"
+    echo -e "  ${G}/compress-memory${N}  Compacta .sdd/memory/*.md\n"
 }
 
 main() {

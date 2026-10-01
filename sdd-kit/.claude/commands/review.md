@@ -1,3 +1,8 @@
+---
+description: >
+  Valida o código contra a spec BDD e o checklist OWASP Top 10. Use após a implementação, ou quando disserem "revisar a story", "code review" ou "checar segurança"; fica bloqueado se o sync do /implement estiver pendente.
+---
+
 ## /review
 
 Valida código contra a spec BDD. Use o checklist do `.sdd/PLAYBOOK.md` como referência.

@@ -14,6 +14,19 @@ if [ -z "$FIRST_LINE" ]; then
   exit 0
 fi
 
+# Skip commits gerados pelo git — merge (inclusive não-fast-forward: MERGE_HEAD
+# existe durante o commit de merge), revert, e replays de rebase/cherry-pick
+# (fixup!/squash!/amend!). Mensagens desse tipo nunca vão casar com o padrão
+# Conventional Commits, e sem este skip `git merge`/`git pull`/`git revert`
+# passam a falhar em toda branch depois que o hook é instalado.
+GIT_DIR=$(git rev-parse --git-dir 2>/dev/null)
+if [ -n "$GIT_DIR" ] && [ -f "$GIT_DIR/MERGE_HEAD" ]; then
+  exit 0
+fi
+if echo "$FIRST_LINE" | grep -qE '^(Merge|Revert|Reapply)\b|^(fixup|squash|amend)!'; then
+  exit 0
+fi
+
 # Conventional Commits pattern:
 #   type(scope)!: description
 #   type!: description

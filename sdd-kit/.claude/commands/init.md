@@ -1,10 +1,15 @@
+---
+description: >
+  Entrevista estruturada que gera a Constituição do projeto e as memórias iniciais. Use no início absoluto de um projeto novo, sem código (greenfield), ou quando disserem "iniciar o projeto"; para código existente use /brownfield.
+---
+
 ## /init
 
 Construa a fundação do projeto através de uma entrevista estruturada. Gera a Constituição do projeto e inicializa as memórias antes do primeiro código.
 
 > Use este comando **antes de qualquer feature**, no início absoluto do projeto.
 > Pré-requisito: `./sdd init <nome>` executado (estrutura de diretórios criada).
-> Para projetos com código existente, use `/onboard` em vez de `/init`.
+> Para projetos com código existente, use `/brownfield` em vez de `/init`.
 
 ---
 

@@ -3,6 +3,11 @@
 > Guia prático de patterns, anti-patterns e refactorings.
 > Consulte durante o REFACTOR do TDD e no /review.
 
+<!-- noqa: secret — este arquivo documenta segurança e cita exemplos de MÁ prática
+     (ex.: `password = "valor_fixo"` na seção de secrets) de propósito. O scanner de
+     segredo do pre-commit acusaria esses exemplos como segredo real. Marcador
+     reconhecido pelo hook desde 2026-07-31. -->
+
 ---
 
 ## Como usar este playbook
@@ -843,7 +848,7 @@ Cada componente acessa apenas o que precisa:
 
 | Camada | Objetivo | Sensores computacionais | Sensores inferenciais |
 |--------|----------|------------------------|-----------------------|
-| **Behaviour** | O sistema funciona conforme especificado | Testes BDD/TDD, approved fixtures | `/sync` (drift spec ↔ código) |
+| **Behaviour** | O sistema funciona conforme especificado | Testes BDD/TDD, approved fixtures | sensor sync do `/implement` (drift spec ↔ código) |
 | **Maintainability** | Qualidade interna do código é sustentável | Linters, type checkers, complexity, coverage | `/review` (análise semântica de código) |
 | **Architecture Fitness** | Características arquiteturais se mantêm | Testes de arquitetura, constraint validators, Fitness Functions | Revisão de ADR por LLM |
 
@@ -939,7 +944,7 @@ CI/CD (pós-merge)
   └── Testes E2E em ambiente staging
 
 Contínuo (drift detection)
-  ├── /sync periódico (spec ↔ código)
+  ├── sync periódico (spec ↔ código, via /implement)
   ├── Cobertura de qualidade (degradação silenciosa)
   ├── Dependências desatualizadas ou vulneráveis
   └── Feedback de runtime: SLOs, anomalias em logs
@@ -988,4 +993,4 @@ Use durante o `/review`:
 - [ ] Toda fixture tem `_meta` rastreando o cenário BDD?
 - [ ] Sensores computacionais (lint, type check, testes) passando?
 - [ ] Nenhuma Fitness Function da PROJECT-CONSTITUTION violada?
-- [ ] `/sync` rodado após refactor significativo?
+- [ ] Sensor sync do `/implement` rodado após refactor significativo?

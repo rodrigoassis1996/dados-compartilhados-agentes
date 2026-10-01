@@ -13,7 +13,10 @@ if [ -z "$BRANCH" ]; then
 fi
 
 # ─── Skip protected branches ─────────────────────────────────────────────────
-PROTECTED="main master develop staging release"
+# `freezing` é a branch de integração do com_proposta (MRV) — sem ela aqui, o hook
+# valida o nome `freezing` contra o padrão de branch e reprova todo commit nela.
+# Estava na cópia antiga do com_proposta e havia sido perdida no canônico (2026-07-31).
+PROTECTED="main master develop staging release freezing"
 for b in $PROTECTED; do
   if [ "$BRANCH" = "$b" ]; then
     exit 0
@@ -22,10 +25,14 @@ done
 
 # ─── Branch naming convention ─────────────────────────────────────────────────
 # Expected: {type}/{story-id}-{descricao} or {type}/{descricao}
-# Types: feature, fix, docs, refactor, test, chore, hotfix
-BRANCH_PATTERN="^(feature|fix|docs|refactor|test|chore|hotfix)/.+"
+# Tipos alinhados com os do commit-msg (feat/fix/docs/style/refactor/test/chore/
+# perf/ci/build/revert) + variantes já em uso real na squad (feature, arq/arch
+# como sinônimo de refactor arquitetural) + convenção do Azure Boards
+# (users/<user>/<workitem>), para não bloquear commits legítimos.
+BRANCH_PATTERN="^(feat|feature|fix|docs|style|refactor|test|chore|perf|ci|build|hotfix|arq|arch)/.+"
+BRANCH_PATTERN_ALT="^users/[^/]+/.+"
 
-if ! echo "$BRANCH" | grep -qE "$BRANCH_PATTERN"; then
+if ! echo "$BRANCH" | grep -qE "$BRANCH_PATTERN|$BRANCH_PATTERN_ALT"; then
   echo ""
   echo -e "  ${R}✗ Branch fora da convenção Craft.ai${N}"
   echo ""
@@ -57,9 +64,9 @@ if [ -n "$STORY_ID" ] && [ -d "specs" ]; then
     echo -e "    Crie com: ${C}./sdd new ${STORY_ID}${N} e depois ${C}/spec${N} no Claude Code"
     echo ""
     # warn only, do not block — spec may be in progress
-  elif ! grep -q "Scenario:" "$SPEC_FILE" 2>/dev/null; then
+  elif ! grep -qE "Scenario:|Cenário:|Cenario:" "$SPEC_FILE" 2>/dev/null; then
     echo ""
-    echo -e "  ${Y}⚠ Spec existe mas não tem cenários BDD (Scenario:)${N}"
+    echo -e "  ${Y}⚠ Spec existe mas não tem cenários BDD (Scenario:/Cenário:)${N}"
     echo -e "    ${BD}${SPEC_FILE}${N}"
     echo -e "    Use ${C}/spec${N} para gerar os cenários antes de implementar"
     echo ""
@@ -77,8 +84,12 @@ if [ -n "$ENV_STAGED" ]; then
   echo ""
   echo -e "  ${R}⛔ SECURITY — A01/A05: arquivo .env sendo commitado${N}"
   echo ""
-  for f in $ENV_STAGED; do
-    echo -e "    ${BD}$f${N}"
+  # mapfile em vez de `for f in $ENV_STAGED`: nomes de arquivo com espaço
+  # sofreriam word-splitting num `for` simples (IFS default corta em qualquer
+  # espaço, não só quebra de linha).
+  mapfile -t ENV_STAGED_ARR <<< "$ENV_STAGED"
+  for f in "${ENV_STAGED_ARR[@]}"; do
+    [ -n "$f" ] && echo -e "    ${BD}$f${N}"
   done
   echo ""
   echo -e "  Corrija com:"
@@ -89,18 +100,47 @@ if [ -n "$ENV_STAGED" ]; then
 fi
 
 # ─── Security: secrets hardcoded nos arquivos staged ─────────────────────────
-STAGED=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep -vE '\.(png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|pdf|zip|lock|sum)$' || true)
+# Exclui os próprios hooks (contêm os padrões como STRINGS LITERAIS — a própria
+# lista de regex — e sempre "casam" com as próprias regras) e a documentação do
+# kit (PLAYBOOK.md etc. têm exemplos de código vulnerável DE PROPÓSITO, para
+# ilustrar o que evitar). Nenhum dos dois é código de aplicação.
+STAGED=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep -vE '\.(png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|pdf|zip|lock|sum)$' | grep -vE '^\.sdd/hooks/(pre-commit|commit-msg)$' | grep -vE '^\.sdd/(CONSTITUTION|PLAYBOOK|HARNESS|DESIGN|PATTERNS)\.md$' || true)
 
 if [ -n "$STAGED" ]; then
   # Padrões de secrets — case-insensitive, detecta atribuições e valores literais
   SECRET_PATTERNS=(
     # Atribuições genéricas com valor literal
-    '(password|passwd|pwd)\s*[=:]\s*["\x27][^"\x27\$\{]{6,}'
+    # `senha` junto de `password`: a lista era só em inglês, e num código com identificador em
+    # português (`Senha`, `SenhaBanco`) nenhum padrão casava — o scan simplesmente não olhava.
+    # Achado pelo teste em 2026-08-10. `segredo`/`chave` ficaram DE FORA de propósito: aparecem
+    # em prosa de comentário e ADR com muito mais frequência do que como nome de variável.
+    '(password|passwd|pwd|senha)\s*[=:]\s*["\x27][^"\x27\$\{]{6,}'
     '(secret|api_secret|client_secret)\s*[=:]\s*["\x27][^"\x27\$\{]{8,}'
     '(api_key|apikey|api-key)\s*[=:]\s*["\x27][^"\x27\$\{]{8,}'
     '(token|auth_token|access_token)\s*[=:]\s*["\x27][^"\x27\$\{]{8,}'
     '(private_key|privatekey)\s*[=:]\s*["\x27][^"\x27\$\{]{8,}'
     '(connection_string|conn_str|database_url)\s*[=:]\s*["\x27][^"\x27\$\{]{12,}'
+    # Credencial DENTRO de connection string — casa no VALOR, não no nome da chave.
+    # Os padrões acima exigem aspas logo após o `=`, então só pegam `password: "x"`. Numa
+    # connection string a credencial está no meio do valor já entre aspas
+    # (`"Db": "Server=x;Password=y"`), sem aspas após o `=` — passava inteira. Casar no nome
+    # da chave também não serve: `ConnectionStrings__X` é a convenção .NET e o valor local
+    # (`Server=localhost;Trusted_Connection=True`) não tem segredo nenhum. Só o valor decide.
+    # Achado em 2026-08-10 auditando local.settings.json de Azure Function.
+    # Cobertura em .sdd/hooks/tests/test-secret-patterns.sh — rode ao mexer aqui.
+    '(SharedAccessKey|AccountKey)=[A-Za-z0-9+/]{40,}'
+    'InstrumentationKey=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+    # Classe POSITIVA de propósito. A negativa `[^;"\s\$\{@]` NÃO funciona aqui: dentro de uma
+    # expressão de colchete do ERE, `\s` é o literal `\` mais `s`, não "espaço em branco" — então
+    # ela aceitava espaço e casava com a prosa desta própria entrada de CHANGELOG ("`Password=`
+    # dentro de valor..."). Pego pelo teste em 2026-08-10, antes de commitar.
+    # A classe abaixo não tem `$`, `{`, `@` nem crase, então `${VAR}` e `@Microsoft.KeyVault(...)`
+    # não casam: valor injetado em runtime não é segredo versionado. Importa acertar de primeira
+    # porque JSON/YAML não aceita comentário e portanto não tem como carregar `noqa: secret`.
+    '(password|pwd)=[A-Za-z0-9._+/%-]{6,}'
+    # URL com querystring de assinatura: chave de Function (`?code=`), SAS de Blob (`&sig=`).
+    # Exige valor colado no `=` para não casar com a prosa da regra ("URL com ?code=/sig=/key=").
+    '[?&](code|sig|key)=[A-Za-z0-9_%-]{12,}'
     # Tokens de provedores conhecidos
     'AKIA[0-9A-Z]{16}'
     'AIza[0-9A-Za-z_-]{35}'
@@ -113,16 +153,68 @@ if [ -n "$STAGED" ]; then
     '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
   )
 
-  SECRETS_FOUND=""
-  for file in $STAGED; do
-    file_content=$(git show ":$file" 2>/dev/null) || continue
-    for pattern in "${SECRET_PATTERNS[@]}"; do
-      if echo "$file_content" | grep -iqE "$pattern"; then
-        SECRETS_FOUND="${SECRETS_FOUND}\n    ${BD}$file${N} — padrão: $(echo "$pattern" | cut -c1-40)..."
-        break
-      fi
-    done
+  # Todos os padrões numa única invocação de grep, via -e repetido.
+  # `-e` é OBRIGATÓRIO, não estilo: sem ele o padrão '-----BEGIN ... PRIVATE KEY-----'
+  # começa com '-', o grep o interpreta como OPÇÃO, sai com erro de uso, e a detecção de
+  # chave privada nunca roda — imprimindo erro de uso em todo commit.
+  # Um grep por arquivo em vez de um por padrão: com ~15 padrões e dezenas de arquivos
+  # staged, o laço aninhado levava minutos no Windows e o hook acabava sendo pulado.
+  GREP_ARGS=()
+  for pattern in "${SECRET_PATTERNS[@]}"; do
+    GREP_ARGS+=(-e "$pattern")
   done
+
+  # Escape de falso positivo — é o que a mensagem de erro abaixo promete ao dev.
+  # Antes era só texto: a instrução existia e a verificação não, então não havia
+  # como suprimir um falso positivo a não ser desligar o hook inteiro (--no-verify),
+  # que é pior do que um controle calibrado. Implementado em 2026-07-31.
+  NOQA='(#|//|/\*|<!--|;)[[:space:]]*(noqa:[[:space:]]*secret|nosec)'
+
+  # Segunda supressão, por CONSTRUÇÃO e não por marcador: a linha que atribui o NOME de um
+  # secret em vez do secret.
+  #     public const string DbPropostaInteligentePassword = "DATABASE-SECURITYCODE";
+  # Isso é o idioma CORRETO — a senha vive no Key Vault e o código guarda só o ponteiro — e
+  # mesmo assim casava com `password\s*[=:]\s*"..."`. Ou seja: o scan bloqueava justamente a
+  # prática que ele existe para incentivar, e a saída era pingar `noqa` em cada constante nova.
+  # Valor INTEIRO em caixa alta com hífen/underscore é identificador de Key Vault / variable
+  # group; senha real com essa forma não existe na prática. Achado em 2026-08-10, quando o
+  # arquivo de constantes passou a bloquear todo commit que o tocasse.
+  # Cobertura em .sdd/hooks/tests/test-noqa-granularidade.sh.
+  REF_SECRET='[=:][[:space:]]*["'"'"'][A-Z][A-Z0-9_-]{2,}["'"'"']'
+
+  SECRETS_FOUND=""
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    file_content=$(git show ":$file" 2>/dev/null) || continue
+
+    # UMA passada com todos os padrões de uma vez, já descartando as linhas suprimidas.
+    #
+    # A suprressão é POR LINHA, e isso é o ponto: suprimir o arquivo INTEIRO porque existe um
+    # `noqa: secret` em algum lugar dele (comportamento anterior) deixa passar segredo real em
+    # qualquer outra linha — basta um falso positivo legítimo no topo para cegar o resto.
+    #
+    # Mas fazer isso com um `grep -inE` por padrão custa caro: sem `-q` o grep varre o arquivo
+    # inteiro em vez de parar no primeiro match, e com 19 padrões × 3 greps dava 57 processos
+    # por arquivo. Medido em 2026-08-10 sobre um CHANGELOG de 280 KB: o hook passou de 2
+    # minutos e foi morto por timeout — e hook lento é hook que o dev desliga com --no-verify,
+    # o pior desfecho possível. Uma passada combinada resolve as duas coisas.
+    #
+    # `-i` no NOQA (`NoQA` vale igual) e SEM `-i` no REF_SECRET, deliberadamente: é a caixa
+    # alta que distingue "DATABASE-SECURITYCODE" (nome do secret) de "database-securitycode"
+    # (que poderia ser o valor). Com `-i` a distinção some e a supressão viraria buraco.
+    restantes=$(printf '%s' "$file_content" \
+      | grep -inE "${GREP_ARGS[@]}" \
+      | grep -ivE -e "$NOQA" \
+      | grep -vE -e "$REF_SECRET") || continue
+
+    # Só agora, e só para nomear o padrão na mensagem, um grep por padrão — sobre as poucas
+    # linhas que sobraram, nunca sobre o arquivo inteiro.
+    hit=""
+    for pattern in "${SECRET_PATTERNS[@]}"; do
+      if printf '%s' "$restantes" | grep -qiE -e "$pattern"; then hit="$pattern"; break; fi
+    done
+    SECRETS_FOUND="${SECRETS_FOUND}\n    ${BD}$file${N} — padrão: $(printf '%s' "$hit" | cut -c1-40)..."
+  done <<< "$STAGED"
 
   if [ -n "$SECRETS_FOUND" ]; then
     echo ""
@@ -130,8 +222,9 @@ if [ -n "$STAGED" ]; then
     echo -e "$SECRETS_FOUND"
     echo ""
     echo -e "  Secrets nunca pertencem ao repositório."
-    echo -e "  Use variáveis de ambiente: ${C}process.env.SECRET${N} / ${C}os.environ['SECRET']${N}"
-    echo -e "  Ou secret manager: Vault, AWS Secrets Manager, Doppler."
+    echo -e "  Use ${C}Azure Key Vault${N} via Managed Identity (padrão MRV) — consulte ${BD}.sdd/STACK.md${N} para o nome do vault deste repositório."
+    echo -e "  Fora do Azure: variáveis de ambiente (${C}process.env.SECRET${N} / ${C}os.environ['SECRET']${N}) ou outro secret manager (Vault, AWS Secrets Manager, Doppler)."
+    echo -e "  Em dev local: ${C}dotnet user-secrets${N} (stacks .NET) ou variáveis de ambiente — nunca em appsettings/config versionado."
     echo ""
     echo -e "  Se for falso positivo, adicione ao arquivo uma linha de exceção:"
     echo -e "    ${C}# noqa: secret${N}  ou  ${C}// nosec${N}"
@@ -152,18 +245,41 @@ if [ -n "$STAGED" ]; then
     'cursor\.execute\s*\(.*%.*%'
     'cursor\.execute\s*\(.*\+.*\)'
     'db\.query\s*\(`[^`]*\$\{'
+    # .NET / C# — A03 Injection + A08 desserialização insegura
+    '\$"\s*(SELECT|INSERT|UPDATE|DELETE)'
+    '"(SELECT|INSERT|UPDATE|DELETE)[^"]*"\s*\+'
+    '\.(Query|Execute|QueryFirst|QueryFirstOrDefault|QuerySingle)[A-Za-z]*\s*[<(][^;]*\+'
+    '(SqlCommand|OleDbCommand|OdbcCommand|NpgsqlCommand)\s*\(\s*(\$?"[^"]*"\s*\+|\$")'
+    'Process\.Start\s*\([^)]*(\+|\$")'
+    'BinaryFormatter'
+    'TypeNameHandling\s*\.\s*(All|Auto|Objects|Arrays)'
+    '(ServerCertificateValidationCallback|RemoteCertificateValidationCallback|ServerCertificateCustomValidationCallback)'
+    'DtdProcessing\s*\.\s*Parse'
   )
 
+  DANGEROUS_ARGS=()
+  for pattern in "${DANGEROUS_PATTERNS[@]}"; do
+    DANGEROUS_ARGS+=(-e "$pattern")
+  done
+
+  # `while read` e não `for file in $STAGED`: sem aspas o for quebra o nome em espaços, e
+  # caminho com espaço (comum em repo Windows) virava dois "arquivos" que não existem.
   DANGEROUS_FOUND=""
-  for file in $STAGED; do
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
     file_content=$(git show ":$file" 2>/dev/null) || continue
+    # Mesmo caminho rápido do scan de segredo: um grep combinado decide se vale entrar no laço
+    # por padrão. Sem isto são 11 padrões × 2 greps em todo arquivo staged, o que domina o
+    # tempo do hook em repo com arquivo grande.
+    echo "$file_content" | grep -qE "${DANGEROUS_ARGS[@]}" || continue
     for pattern in "${DANGEROUS_PATTERNS[@]}"; do
-      if echo "$file_content" | grep -qE "$pattern"; then
-        line=$(echo "$file_content" | grep -nE "$pattern" | head -1 | cut -d: -f1)
+      # `--` pelo mesmo motivo do scan de segredo: padrão começando com '-' viraria opção.
+      if echo "$file_content" | grep -qE -- "$pattern"; then
+        line=$(echo "$file_content" | grep -nE -- "$pattern" | head -1 | cut -d: -f1)
         DANGEROUS_FOUND="${DANGEROUS_FOUND}\n    ${BD}$file${N}:${line} — ${Y}$pattern${N}"
       fi
     done
-  done
+  done <<< "$STAGED"
 
   if [ -n "$DANGEROUS_FOUND" ]; then
     echo ""

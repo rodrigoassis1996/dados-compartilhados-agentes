@@ -15,9 +15,9 @@ Para tarefas simples (fix, ajuste, refactor pequeno), use o agent do Cursor norm
 
 ## Ao terminar
 
-Sugira ao dev: "Mudança feita. Rode `/sync` no Claude Code para manter spec e código alinhados."
+Sugira ao dev: "Mudança feita. Rode `/implement` no Claude Code para o sensor de sync manter spec e código alinhados."
 
-## Quando escalar para /feature
+## Quando escalar para /spec
 
 Se durante a tarefa você perceber que:
 - Precisa de mais de 3 arquivos novos
@@ -25,4 +25,4 @@ Se durante a tarefa você perceber que:
 - Muda um fluxo inteiro
 - Precisa de cenários BDD novos
 
-→ Pare e sugira: "Isso parece maior que um fix. Considere usar `/feature` para planejar."
+→ Pare e sugira: "Isso parece maior que um fix. Considere usar `/spec` para planejar."

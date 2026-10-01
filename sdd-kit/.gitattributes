@@ -1,0 +1,20 @@
+# Normalização de fim de linha do SDD-kit.
+#
+# Este diretório é a FONTE dos hooks que o `./sdd hooks` instala nos repos de código. Se a
+# cópia daqui pegar CRLF, o `\r` entra no fim do shebang, o loader passa a procurar o
+# interpretador `bash\r` — "/usr/bin/env: 'bash\r': No such file or directory" — e o hook para
+# de rodar. Git hook falha em silêncio: o controle morre sem ninguém perceber, e o repo segue
+# aceitando commit com segredo achando que está protegido.
+#
+# Nas máquinas Windows do time `core.autocrlf=true` é o padrão, então sem este arquivo a
+# conversão acontece no checkout. Pinar aqui vale para todo clone, independente da configuração
+# local de cada um. Introduzido em 2026-08-10.
+#
+# O mesmo arquivo existe no mrv_comercial_inteligente; ao adotar o kit num repo novo, copie-o
+# junto — é pré-requisito do hook funcionar, não preferência de formatação.
+
+* text=auto
+
+sdd            text eol=lf
+*.sh           text eol=lf
+.sdd/hooks/**  text eol=lf

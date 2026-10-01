@@ -1,3 +1,8 @@
+---
+description: >
+  Planeja uma história sem implementar: story, spec BDD, blueprint, ADR e tasks. Use quando a análise já existe e falta só planejar, ou quando disserem "planejar a story"; o /spec já invoca este comando.
+---
+
 ## /plan
 
 Planeja uma história sem implementar.

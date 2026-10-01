@@ -22,7 +22,7 @@ Antes de qualquer ação, leia (silenciosamente, só comente se ausente):
 - [.sdd/memory/DOMAIN.md](../../.sdd/memory/DOMAIN.md) — entidades e fluxos existentes
 - `.discovery/` — discoveries anteriores (padrões e aprendizados)
 
-Se `.sdd/PROJECT-CONSTITUTION.md` ou `.sdd/memory/PROJECT.md` estiverem ausentes, peça `/init` (projeto novo) ou `/onboard` (projeto existente) antes de prosseguir.
+Se `.sdd/PROJECT-CONSTITUTION.md` ou `.sdd/memory/PROJECT.md` estiverem ausentes, peça `/init` (projeto novo) ou `/brownfield` (projeto existente) antes de prosseguir.
 
 ---
 

@@ -1,0 +1,6 @@
+{
+  "nome": "sdd-kit",
+  "versao": "1.0.0",
+  "descricao": "Craft.ai - Spec Driven Development (discovery, spec BDD, TDD, sensor sync)",
+  "depende_de": []
+}

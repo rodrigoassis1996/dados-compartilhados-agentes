@@ -1,3 +1,8 @@
+---
+description: >
+  Compacta .sdd/memory/*.md preservando todos os fatos e decisões. Use quando a memória do projeto crescer, o context-bootstrap ficar caro, ou disserem "comprimir memória" ou "memória inchada".
+---
+
 ## /compress-memory
 
 Compacta os arquivos de memória do projeto (`.sdd/memory/*.md`) quando crescem, preservando **todos os fatos, decisões e fronteiras** — apenas removendo redundância e prosa. Inspirado no `/caveman-compress` do [Caveman](https://github.com/JuliusBrussee/caveman), adaptado para não perder contexto de domínio.

@@ -1,37 +1,78 @@
 #!/usr/bin/env bash
-# Craft.ai — session-tracker hook (UserPromptSubmit)
-# Registra início de sessão e turno. Silencioso — não emite output para o Claude.
+# Craft.ai - session-tracker hook (UserPromptSubmit)
+# Versao canonica unica (espelho identico em sdd-kit e na raiz).
+# Registra inicio de sessao e turno em .sdd/ do PROJETO (nunca do cwd).
+# Silencioso: nao emite output para o Claude. Falha de parse ou de escrita
+# nunca derruba o turno: sai 0.
 
-SESSION_FILE=".sdd/.session-id"
-TURN_FILE=".sdd/.turn-start"
-COMMANDS_FILE=".sdd/.session-commands"
-SESSION_TIMEOUT=1800  # 30 minutos sem atividade = nova sessão
+INPUT=$(cat)
+
+# --- Parse do JSON de entrada: jq -> python3 -> python -> sed -----------------
+json_field() {
+  # $1 = chave de primeiro nivel (prompt, session_id)
+  local key="$1" val=""
+  if command -v jq >/dev/null 2>&1; then
+    val=$(printf '%s' "$INPUT" | jq -r --arg k "$key" '.[$k] // empty' 2>/dev/null)
+  else
+    local py=""
+    command -v python3 >/dev/null 2>&1 && py=python3
+    [ -z "$py" ] && command -v python >/dev/null 2>&1 && py=python
+    if [ -n "$py" ]; then
+      val=$(printf '%s' "$INPUT" | "$py" -c "import sys,json; print(json.load(sys.stdin).get('$key',''))" 2>/dev/null)
+    fi
+  fi
+  if [ -z "$val" ] && ! command -v jq >/dev/null 2>&1; then
+    val=$(printf '%s' "$INPUT" | sed -n "s/.*\"$key\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" | head -1)
+  fi
+  printf '%s' "$val"
+}
+
+# --- Ancora no diretorio do projeto -------------------------------------------
+# Caminho relativo gravava .sdd/ espurio na subpasta onde a sessao abriu.
+# CLAUDE_PROJECT_DIR vence; sem ele, a raiz do git; sem git, o PWD.
+PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}"
+PROJECT_DIR="${PROJECT_DIR:-$PWD}"
+
+PROMPT=$(json_field prompt)
+
+SDD_DIR="${PROJECT_DIR}/.sdd"
+SESSION_FILE="${SDD_DIR}/.session-id"
+TURN_FILE="${SDD_DIR}/.turn-start"
+COMMANDS_FILE="${SDD_DIR}/.session-commands"
+SESSION_TIMEOUT=1800  # 30 minutos sem atividade = nova sessao
 NOW=$(date +%s)
 
-# ─── Lê e descarta stdin (necessário no pipeline de hooks) ───────────────────
-INPUT=$(cat)
-PROMPT=$(echo "$INPUT" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('prompt',''))" 2>/dev/null || echo "")
+# Se nao der para criar a pasta de metricas, as metricas ficam degradadas,
+# mas o fluxo do Claude nao trava.
+if ! mkdir -p "${SDD_DIR}/metrics/sessions" 2>/dev/null; then
+  echo "[session-tracker] aviso: nao foi possivel criar ${SDD_DIR}/metrics/sessions - metricas desta sessao nao serao persistidas" >&2
+  exit 0
+fi
 
-mkdir -p ".sdd/metrics/sessions"
-
-# ─── Gerencia sessão (timeout-based) ─────────────────────────────────────────
+# --- Gerencia sessao (timeout-based) -------------------------------------------
 SESSION_ID=""
+SESSION_START=""
+LAST_ACTIVE=0
 if [ -f "$SESSION_FILE" ]; then
   SESSION_ID=$(grep "^SESSION_ID=" "$SESSION_FILE" 2>/dev/null | cut -d= -f2)
+  SESSION_START=$(grep "^SESSION_START=" "$SESSION_FILE" 2>/dev/null | cut -d= -f2)
   LAST_ACTIVE=$(grep "^LAST_ACTIVE=" "$SESSION_FILE" 2>/dev/null | cut -d= -f2)
-  AGE=$((NOW - ${LAST_ACTIVE:-0}))
+  # Arquivo de sessao corrompido/nao numerico: trata como sessao nova.
+  [[ "$LAST_ACTIVE" =~ ^[0-9]+$ ]] || LAST_ACTIVE=0
+  AGE=$((NOW - LAST_ACTIVE))
   if [ "$AGE" -gt "$SESSION_TIMEOUT" ]; then
-    SESSION_ID=""  # sessão expirou — abre nova
+    SESSION_ID=""  # sessao expirou: abre nova
   fi
 fi
 
 if [ -z "$SESSION_ID" ]; then
   SESSION_ID=$(date +%Y%m%d-%H%M%S)
-  rm -f "$COMMANDS_FILE"
+  SESSION_START="$NOW"
+  rm -f "$COMMANDS_FILE" 2>/dev/null
 
-  # Abre cabeçalho da nova sessão no log diário
+  # Abre cabecalho da nova sessao no log diario
   LOG_DATE=$(date +%Y-%m-%d)
-  LOG_FILE=".sdd/metrics/sessions/${LOG_DATE}.md"
+  LOG_FILE="${SDD_DIR}/metrics/sessions/${LOG_DATE}.md"
   {
     if [ ! -f "$LOG_FILE" ]; then
       echo "# Log de Sessões — ${LOG_DATE}"
@@ -39,19 +80,22 @@ if [ -z "$SESSION_ID" ]; then
     fi
     echo "## Sessão ${SESSION_ID}"
     echo ""
-  } >> "$LOG_FILE"
+  } >> "$LOG_FILE" 2>/dev/null
 fi
+[[ "$SESSION_START" =~ ^[0-9]+$ ]] || SESSION_START="$NOW"
 
-# Persiste estado da sessão
-printf "SESSION_ID=%s\nLAST_ACTIVE=%s\n" "$SESSION_ID" "$NOW" > "$SESSION_FILE"
+# Persiste estado da sessao. SESSION_START em epoch evita que o retro-logger
+# precise de python so para reconverter o SESSION_ID em timestamp.
+printf "SESSION_ID=%s\nSESSION_START=%s\nLAST_ACTIVE=%s\n" "$SESSION_ID" "$SESSION_START" "$NOW" > "$SESSION_FILE" 2>/dev/null
 
-# Registra epoch de início do turno
-echo "$NOW" > "$TURN_FILE"
+# Registra epoch de inicio do turno
+echo "$NOW" > "$TURN_FILE" 2>/dev/null
 
-# ─── Detecta e registra comando SDD ──────────────────────────────────────────
-for cmd in init onboard discover spec plan analyze implement review sync feature; do
-  if echo "$PROMPT" | grep -qE "^\s*/${cmd}(\s|$)"; then
-    echo "/$cmd" >> "$COMMANDS_FILE"
+# --- Detecta e registra comando SDD --------------------------------------------
+# Lista alinhada com os comandos reais (tabela "Comandos" do CLAUDE.md).
+for cmd in init brownfield discover spec plan implement review prototype concise compress-memory; do
+  if printf '%s' "$PROMPT" | grep -qE "^[[:space:]]*/${cmd}([[:space:]]|$)"; then
+    echo "/$cmd" >> "$COMMANDS_FILE" 2>/dev/null
     break
   fi
 done

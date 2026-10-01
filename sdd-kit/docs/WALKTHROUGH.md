@@ -51,19 +51,19 @@ Scanning...
 ✓ .sdd/config.json atualizado
 
   Código fonte detectado. Para completar o onboarding:
-  No Claude Code: /onboard
+  No Claude Code: /brownfield
 ```
 
 ---
 
-## Passo 1 — Onboarding (`/onboard`)
+## Passo 1 — Onboarding (`/brownfield`)
 
-É a primeira vez no projeto. Rodamos `/onboard` para entender o que existe.
+É a primeira vez no projeto. Rodamos `/brownfield` para entender o que existe.
 
 ### Input
 
 ```
-/onboard
+/brownfield
 ```
 
 ### O que o agente faz
@@ -164,14 +164,14 @@ Python 3.12, FastAPI 0.104, SQLAlchemy 2.0, PostgreSQL 16, pytest
 
 ---
 
-## Passo 2 — Análise da feature (`/analyze`)
+## Passo 2 — Análise da feature (fase de análise do `/spec`)
 
-Antes de planejar o cupom de desconto, analisamos o código existente para entender como o desconto deve se encaixar.
+Antes de planejar o cupom de desconto, analisamos o código existente para entender como o desconto deve se encaixar. Não existe um comando `/analyze` separado: a análise roda automaticamente na abertura do `/spec` (Passo 3) e gera o `analysis.md` mostrado abaixo.
 
 ### Input
 
 ```
-/analyze
+/spec
 "Precisamos de um sistema de cupons de desconto. O cupom tem código,
 tipo (percentual ou valor fixo), valor, data de expiração, e limite
 de usos. O desconto é aplicado no momento de criar o pedido."
@@ -520,12 +520,12 @@ Review — STORY-015
 
 ---
 
-## Passo 5 — Sync (`/sync`)
+## Passo 5 — Sync automático (sensor do `/implement`)
 
-Uma semana depois, durante o PR review, o time decidiu renomear `CouponResult` para `DiscountResult` e extrair a lógica de cálculo para um módulo `coupons/calculator.py`. O refactor foi feito, os testes passam, mas a spec ainda referencia os nomes antigos.
+Uma semana depois, durante o PR review, o time decidiu renomear `CouponResult` para `DiscountResult` e extrair a lógica de cálculo para um módulo `coupons/calculator.py`. O refactor foi feito, os testes passam, mas a spec ainda referencia os nomes antigos. Não existe um comando `/sync` manual: ao rodar `/implement` de novo para a story, o sensor de sync ao final compara código e spec.
 
 ```
-/sync STORY-015
+/implement STORY-015
 ```
 
 ```
@@ -555,17 +555,13 @@ Após confirmação, a spec é atualizada e spec ↔ código voltam a contar a m
 ```
 ./sdd init           Detecta stack, gera STACK.md
          ↓
-    /onboard         Entende o projeto: blueprint + domínio + ADR-000
-         ↓
-    /analyze         Analisa código relevante antes de planejar
+    /brownfield      Entende o projeto: blueprint + domínio + ADR-000
          ↓
     /spec            Captura → Análise → Planejamento: Story → Blueprint → Spec BDD
          ↓
-    /implement       TDD: RED → GREEN → REFACTOR + sensor sync
+    /implement       TDD: RED → GREEN → REFACTOR + sensor sync (mantém spec ↔ código alinhados)
          ↓
     /review          Valida: código vs spec, anti-patterns, segurança
-         ↓
-    /sync            Mantém spec ↔ código sincronizados ao longo do tempo
 ```
 
 Cada passo produz artefatos em `specs/` que o próximo passo consome. Nenhum planejamento existe apenas na conversa. Tudo é persistido, versionado e rastreável.
@@ -576,22 +572,22 @@ Cada passo produz artefatos em `specs/` que o próximo passo consome. Nenhum pla
 
 ```
 specs/STORY-015/
-├── analysis.md            ← /analyze
+├── analysis.md            ← /spec (fase de análise)
 ├── story.md               ← /spec (fase 1)
 ├── blueprint.mermaid      ← /spec (fase 2)
 ├── spec.bdd.md            ← /spec (fase 3)
 └── tasks.md               ← /spec (fase 3)
 
 docs/adr/
-├── ADR-000-estado-atual.md  ← /onboard
+├── ADR-000-estado-atual.md  ← /brownfield
 └── ADR-001-cupons-modulo-separado.md  ← /spec (fase 2)
 
 docs/blueprints/
-└── current-architecture.mermaid  ← /onboard
+└── current-architecture.mermaid  ← /brownfield
 
 .sdd/memory/
-├── PROJECT.md             ← /onboard (preenchido)
-├── DOMAIN.md              ← /onboard (preenchido)
+├── PROJECT.md             ← /brownfield (preenchido)
+├── DOMAIN.md              ← /brownfield (preenchido)
 └── DECISIONS.md           ← atualizado com ADR-000 e ADR-001
 
 tests/

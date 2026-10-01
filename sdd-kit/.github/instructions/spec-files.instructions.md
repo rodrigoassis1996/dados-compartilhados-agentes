@@ -10,7 +10,7 @@ Você está em `specs/`. Cada história tem sua subpasta:
 specs/{story-id}/
 ├── story.md          # Persona, ação, benefício
 ├── spec.bdd.md       # Cenários BDD
-├── analysis.md       # Análise estratégica (/analyze)
+├── analysis.md       # Análise estratégica (fase de análise do /spec)
 ├── blueprint.mermaid # Fluxo (se > 2 passos)
 └── tasks.md          # Breakdown de tasks
 ```

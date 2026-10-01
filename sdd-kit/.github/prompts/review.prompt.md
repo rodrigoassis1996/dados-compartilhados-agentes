@@ -11,7 +11,7 @@ Valida código contra a spec BDD. Use o checklist do `.sdd/PLAYBOOK.md` como ref
 
 ## Pré-condições
 
-### Process guard: bloqueio se `/sync` pendente
+### Process guard: bloqueio se sync pendente
 
 **Primeiro**, verifique se o arquivo `.sdd/.pending-sync` existe.
 
@@ -19,12 +19,12 @@ Valida código contra a spec BDD. Use o checklist do `.sdd/PLAYBOOK.md` como ref
 
   > ⛔ **BLOQUEIO**: `/review` não pode ser executado agora.
   >
-  > Motivo: `/implement` foi executado sem spec BDD para a story `{conteúdo de .sdd/.pending-sync}`. O `/sync` ainda não foi executado.
+  > Motivo: `/implement` foi executado sem spec BDD para a story `{conteúdo de .sdd/.pending-sync}`. O sync automático (sensor) ainda não terminou de gerar a spec.
   >
   > Execute agora:
-  > - `/sync` → gera a spec BDD a partir do código implementado
+  > - `/implement` de novo para a story → o sensor gera a spec BDD a partir do código implementado e remove o marcador
   >
-  > Somente após o `/sync` o fluxo pode continuar.
+  > Somente após o sync o fluxo pode continuar.
 
 - Se não existir: prossiga.
 
